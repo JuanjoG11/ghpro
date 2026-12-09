@@ -1023,9 +1023,21 @@ async function cargarRecientes(cedula) {
 }
 
 // ── Validar ?qr= al abrir la página ─────────────────────────────
+// Token de acceso directo (sin QR) para personas autorizadas.
+// Compártelo solo con quienes no pueden usar la cámara.
+const ACCESO_DIRECTO_TOKEN = 'GHpro-acceso-directo-2025';
+
 function revisarQRenURL() {
   const params = new URLSearchParams(location.search);
   const qr     = params.get('qr');
+  const acceso = params.get('acceso');
+
+  // ── Acceso directo por link privado ──────────────────────────
+  if (acceso === ACCESO_DIRECTO_TOKEN) {
+    history.replaceState({}, '', location.pathname);
+    toast('🔑 Acceso directo — ingresa tu cédula', 'info', 4000);
+    return;
+  }
 
   if (!qr) {
     mostrarBloqueo('Acceso no autorizado', 'Debes escanear el código QR de la pantalla principal para registrar tu asistencia.');
