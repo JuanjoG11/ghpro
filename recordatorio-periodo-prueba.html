@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recordatorios Período de Prueba · GH PRO</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #1a2332;
+      --navy3:  #0f1824;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --warning:#d97706;
+      --success:#16a34a;
+      --info:   #0284c7;
+      --bg:     #f0f4f8;
+      --card:   #ffffff;
+      --border: #dde3ec;
+      --text:   #0f172a;
+      --muted:  #64748b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh;
+    }
+
+    /* ── TOPBAR ─────────────────────────────────────── */
+    .topbar {
+      background: var(--navy3); color: #fff;
+      padding: 0 24px; height: 56px;
+      display: flex; align-items: center; gap: 14px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    }
+    .topbar-back {
+      background: rgba(255,255,255,.1); border: none; color: #fff;
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: background .15s;
+    }
+    .topbar-back:hover { background: rgba(255,255,255,.18); }
+    .topbar-title { font-size: 15px; font-weight: 800; }
+    .topbar-sub   { font-size: 12px; color: rgba(255,255,255,.45); }
+    .topbar-gap   { flex: 1; }
+    .topbar-badge {
+      background: rgba(220,38,38,.25); color: #fca5a5;
+      border: 1px solid rgba(220,38,38,.4);
+      font-size: 11.5px; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* ── MAIN ───────────────────────────────────────── */
+    .main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    /* ── STATS ──────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .stat::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--c, var(--accent));
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .stat-val  { font-size: 28px; font-weight: 800; color: var(--c, var(--navy)); line-height: 1; }
+    .stat-lbl  { font-size: 11px; color: var(--muted); margin-top: 5px; text-transform: uppercase; letter-spacing: .7px; font-weight: 600; }
+
+    /* ── FILTROS ────────────────────────────────────── */
+    .filters {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;
+    }
+    .filter-select, .filter-input {
+      padding: 8px 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 13px; cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .filter-select:focus, .filter-input:focus { outline: none; border-color: var(--accent); }
+    .filter-input { min-width: 200px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px; border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn-primary   { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,.3); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .btn-secondary:hover { color: var(--text); border-color: #b8c4d4; }
+    .btn-whatsapp  { background: #25d366; color: #fff; }
+    .btn-whatsapp:hover { background: #1db954; }
+    .btn-copy      { background: rgba(37,99,235,.08); color: var(--accent); border: 1px solid rgba(37,99,235,.2); }
+    .btn-copy:hover { background: rgba(37,99,235,.14); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* ── JEFE CARDS ─────────────────────────────────── */
+    .jefe-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 16px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .jefe-header {
+      padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+      cursor: pointer; user-select: none;
+      border-bottom: 1px solid transparent; transition: background .15s;
+    }
+    .jefe-header:hover { background: #f8fafc; }
+    .jefe-header.open  { border-bottom-color: var(--border); background: #f8fafc; }
+    .jefe-avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .jefe-info  { flex: 1; }
+    .jefe-name  { font-weight: 700; font-size: 14px; }
+    .jefe-count { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .jefe-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-danger  { background: rgba(220,38,38,.10); color: #b91c1c; border: 1px solid rgba(220,38,38,.20); }
+    .badge-warning { background: rgba(217,119,6,.10);  color: #b45309; border: 1px solid rgba(217,119,6,.20); }
+    .badge-success { background: rgba(22,163,74,.10);  color: #15803d; border: 1px solid rgba(22,163,74,.20); }
+    .badge-info    { background: rgba(2,132,199,.10);  color: #0369a1; border: 1px solid rgba(2,132,199,.20); }
+    .badge-neutral { background: #f1f5f9; color: var(--muted); border: 1px solid var(--border); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .chevron {
+      font-size: 18px; color: var(--muted); transition: transform .2s;
+    }
+    .chevron.open { transform: rotate(90deg); }
+
+    .jefe-actions {
+      padding: 10px 18px 12px;
+      background: #fafbfd; border-bottom: 1px solid var(--border);
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+
+    .jefe-body { display: none; padding: 0; }
+    .jefe-body.open { display: block; }
+
+    /* ── TABLA DE TRABAJADORES ──────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      background: #f1f5f9; color: var(--muted);
+      text-transform: uppercase; font-size: 10.5px; letter-spacing: .9px;
+      padding: 10px 14px; text-align: left;
+      border-bottom: 1.5px solid var(--border); font-weight: 700; white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: 10px 14px; color: #475569; vertical-align: middle; }
+    tbody td:first-child { color: var(--text); font-weight: 500; }
+    .progress-bar { height: 4px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+
+    /* ── MODAL MENSAJE ──────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,.55);
+      backdrop-filter: blur(4px); z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--card); border-radius: 16px; width: 100%; max-width: 540px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      transform: scale(.96) translateY(14px); transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-header {
+      padding: 18px 20px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fafbfd;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-close {
+      background: none; border: none; color: var(--muted); font-size: 20px;
+      cursor: pointer; padding: 4px; border-radius: 6px;
+    }
+    .modal-close:hover { background: #f1f5f9; }
+    .modal-body { padding: 18px 20px; }
+    .modal-footer {
+      padding: 12px 20px; border-top: 1px solid var(--border);
+      display: flex; gap: 8px; justify-content: flex-end; background: #fafbfd;
+    }
+    .msg-box {
+      width: 100%; min-height: 220px; padding: 14px; font-size: 13.5px;
+      border: 1px solid var(--border); border-radius: 8px; resize: vertical;
+      font-family: inherit; color: var(--text); background: var(--card);
+      line-height: 1.6;
+    }
+    .msg-box:focus { outline: none; border-color: var(--accent); }
+    .msg-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+    /* ── EMPTY STATE ────────────────────────────────── */
+    .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-icon { font-size: 48px; margin-bottom: 14px; opacity: .4; }
+    .empty-text { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #64748b; }
+    .empty-sub  { font-size: 13px; }
+
+    /* ── LOADER ─────────────────────────────────────── */
+    .loader-wrap { text-align: center; padding: 60px 20px; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid rgba(37,99,235,.2); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TOAST ──────────────────────────────────────── */
+    .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; min-width: 240px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12); animation: slideIn .25s ease;
+    }
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error   { border-left: 3px solid var(--danger); }
+    @keyframes slideIn { from { transform: translateX(80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ── ALERTA GENERAL ─────────────────────────────── */
+    .alert-banner {
+      background: rgba(220,38,38,.06); border: 1px solid rgba(220,38,38,.2);
+      border-radius: var(--radius); padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px; font-size: 13px; color: #b91c1c; font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .main { padding: 16px 12px 50px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .topbar { padding: 0 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="topbar-back" onclick="history.back()">← Volver</button>
+  <div>
+    <div class="topbar-title">🔔 Recordatorios — Período de Prueba</div>
+    <div class="topbar-sub">Trabajadores por vencer por jefe directo</div>
+  </div>
+  <div class="topbar-gap"></div>
+  <span class="topbar-badge" id="totalBadge">Cargando…</span>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- STATS -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat" style="--c:var(--danger)">
+      <div class="stat-val" id="sVencidos">—</div>
+      <div class="stat-lbl">⚠️ Vencidos</div>
+    </div>
+    <div class="stat" style="--c:var(--danger)">
+      <div class="stat-val" id="sCriticos">—</div>
+      <div class="stat-lbl">🔴 Críticos ≤7d</div>
+    </div>
+    <div class="stat" style="--c:var(--warning)">
+      <div class="stat-val" id="sProximos">—</div>
+      <div class="stat-lbl">🟡 Por vencer ≤30d</div>
+    </div>
+    <div class="stat" style="--c:var(--success)">
+      <div class="stat-val" id="sVigentes">—</div>
+      <div class="stat-lbl">🟢 En período</div>
+    </div>
+    <div class="stat" style="--c:var(--info)">
+      <div class="stat-val" id="sJefes">—</div>
+      <div class="stat-lbl">👤 Jefes con alerta</div>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <input class="filter-input" id="searchInput" placeholder="🔍 Buscar trabajador o jefe…" oninput="renderJefes()" />
+    <select class="filter-select" id="filtroEstado" onchange="renderJefes()">
+      <option value="">Todos los estados</option>
+      <option value="vencido">Vencidos</option>
+      <option value="critico">Críticos (≤7d)</option>
+      <option value="proximo">Por vencer (≤30d)</option>
+      <option value="vigente">En período</option>
+    </select>
+    <select class="filter-select" id="filtroCiudad" onchange="renderJefes()">
+      <option value="">Todas las ciudades</option>
+    </select>
+    <button class="btn btn-primary" onclick="cargar()">🔄 Actualizar</button>
+    <button class="btn btn-secondary" onclick="expandAll()">↕ Expandir todo</button>
+  </div>
+
+  <!-- ALERTA SI HAY VENCIDOS -->
+  <div class="alert-banner" id="alertaBanner" style="display:none">
+    ⚠️ Hay trabajadores con período de prueba <strong>ya vencido</strong>. Se recomienda gestionar de inmediato.
+  </div>
+
+  <!-- CONTENIDO -->
+  <div id="contenido">
+    <div class="loader-wrap">
+      <div class="spinner"></div>
+      <div style="color:var(--muted);font-size:13px">Cargando trabajadores…</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL MENSAJE -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Mensaje para jefe</span>
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">
+        Puedes editar el mensaje antes de copiarlo o enviarlo.
+      </p>
+      <textarea class="msg-box" id="msgBox"></textarea>
+      <p class="msg-hint">📋 Copia el texto y pégalo en WhatsApp, correo o Teams.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-copy" onclick="copiarMensaje()">📋 Copiar</button>
+      <button class="btn btn-whatsapp" onclick="abrirWhatsApp()">📲 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ── Supabase ─────────────────────────────────── */
+const SUPABASE_URL  = 'https://rvosdhqidjqxzcbcdgzl.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2b3NkaHFpZGpxeHpjYmNkZ3psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMzYwMjYsImV4cCI6MjEwMjkxMjAyNn0.CI2G80McLHoINOvAhrFT5t5ft7WX4H-H1BwdfPD--EM';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+/* ── Helpers ──────────────────────────────────── */
+const today = () => new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Bogota', year:'numeric', month:'2-digit', day:'2-digit'
+}).format(new Date());
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const diff = new Date(dateStr + 'T12:00:00') - new Date(today() + 'T12:00:00');
+  return Math.ceil(diff / 86400000);
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y,m,dd] = d.split('T')[0].split('-');
+  return `${dd}/${m}/${y}`;
+}
+
+function addMonths(dateStr, months) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setMonth(d.getMonth() + months);
+  return d.toISOString().split('T')[0];
+}
+
+function getEstado(days) {
+  if (days === null)  return 'sin_fecha';
+  if (days < 0)       return 'vencido';
+  if (days <= 7)      return 'critico';
+  if (days <= 60)     return 'proximo';   // ≤60d = "por vencer" (dentro del período)
+  return 'vigente';
+}
+
+function estadoBadge(days) {
+  const e = getEstado(days);
+  if (e === 'vencido')  return `<span class="badge badge-danger"><span class="dot"></span> Vencido</span>`;
+  if (e === 'critico')  return `<span class="badge badge-danger"><span class="dot"></span> ${days}d — Crítico</span>`;
+  if (e === 'proximo')  return `<span class="badge badge-warning"><span class="dot"></span> ${days}d</span>`;
+  if (e === 'vigente')  return `<span class="badge badge-success"><span class="dot"></span> ${days}d</span>`;
+  return `<span class="badge badge-neutral">Sin fecha</span>`;
+}
+
+function avatarLetras(nombre) {
+  if (!nombre) return '?';
+  const p = nombre.trim().split(/\s+/);
+  return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+}
+
+function toast(msg, tipo = 'success') {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = `toast ${tipo}`;
+  t.innerHTML = `<span>${tipo === 'success' ? '✅' : '❌'}</span><span style="font-size:13px;color:var(--muted)">${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ── Estado global ────────────────────────────── */
+let _data  = [];    // trabajadores filtrados
+let _todos = [];    // todos los cargados
+
+/* ── Lógica principal ─────────────────────────── */
+async function cargar() {
+  document.getElementById('contenido').innerHTML = `
+    <div class="loader-wrap">
+      <div class="spinner"></div>
+      <div style="color:var(--muted);font-size:13px">Cargando trabajadores…</div>
+    </div>`;
+
+  const { data, error } = await sb
+    .from('trabajadores')
+    .select('id, nombre, cedula, cargo, ciudad, jefe, fecha_ingreso, estado, unidad_organizacional')
+    .eq('estado', 'activo')
+    .not('fecha_ingreso', 'is', null)
+    .order('nombre');
+
+  if (error) {
+    document.getElementById('contenido').innerHTML =
+      `<div class="empty"><div class="empty-icon">⚠️</div>
+       <div class="empty-text">Error al cargar datos</div>
+       <div class="empty-sub">${error.message}</div></div>`;
+    return;
+  }
+
+  // Período de prueba = 2 meses desde fecha_ingreso.
+  // Mostramos quienes AÚN están dentro del período O ya vencieron (≤ 90 días atrás como historial).
+  const PERIODO_MESES = 2;
+  const hoy = today();
+
+  _todos = data
+    .map(w => {
+      const fechaFin = addMonths(w.fecha_ingreso, PERIODO_MESES);
+      const dias     = daysUntil(fechaFin);
+      const estado   = getEstado(dias);
+      return { ...w, fechaFin, dias, estado };
+    })
+    .filter(w => {
+      // Mostrar: en período (días >= 0) + vencidos recientes (≤ 90 días atrás)
+      return w.dias !== null && w.dias >= -90;
+    });
+
+  // Poblar ciudades
+  const ciudades = [...new Set(_todos.map(w => w.ciudad).filter(Boolean))].sort();
+  const selCiudad = document.getElementById('filtroCiudad');
+  selCiudad.innerHTML = `<option value="">Todas las ciudades</option>` +
+    ciudades.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  renderJefes();
+}
+
+function renderJefes() {
+  const q       = (document.getElementById('searchInput').value || '').toLowerCase();
+  const estFilt = document.getElementById('filtroEstado').value;
+  const ciudFilt= document.getElementById('filtroCiudad').value;
+
+  _data = _todos.filter(w => {
+    if (estFilt && w.estado !== estFilt) return false;
+    if (ciudFilt && w.ciudad !== ciudFilt) return false;
+    if (q && !w.nombre.toLowerCase().includes(q) &&
+            !(w.jefe || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  // Estadísticas (siempre sobre _todos sin filtro de búsqueda/estado/ciudad)
+  const sv = _todos.filter(w => w.estado === 'vencido').length;
+  const sc = _todos.filter(w => w.estado === 'critico').length;
+  const sp = _todos.filter(w => w.estado === 'proximo').length;
+  const sg = _todos.filter(w => w.estado === 'vigente').length;
+
+  document.getElementById('sVencidos').textContent = sv;
+  document.getElementById('sCriticos').textContent = sc;
+  document.getElementById('sProximos').textContent = sp;
+  document.getElementById('sVigentes').textContent = sg;
+
+  // Agrupar por jefe
+  const grupos = {};
+  _data.forEach(w => {
+    const jefe = w.jefe && w.jefe.trim() ? w.jefe.trim() : '(Sin jefe asignado)';
+    if (!grupos[jefe]) grupos[jefe] = [];
+    grupos[jefe].push(w);
+  });
+
+  const jefes = Object.keys(grupos).sort((a, b) => {
+    // Prioridad: vencidos primero, luego críticos
+    const prioridad = g => {
+      const ws = grupos[g];
+      if (ws.some(w => w.estado === 'vencido'))  return 0;
+      if (ws.some(w => w.estado === 'critico'))  return 1;
+      if (ws.some(w => w.estado === 'proximo'))  return 2;
+      return 3;
+    };
+    return prioridad(a) - prioridad(b) || a.localeCompare(b);
+  });
+
+  document.getElementById('sJefes').textContent = jefes.length;
+  document.getElementById('totalBadge').textContent =
+    `${_data.length} trabajador${_data.length !== 1 ? 'es' : ''}`;
+
+  document.getElementById('alertaBanner').style.display =
+    sv > 0 ? 'flex' : 'none';
+
+  if (!_data.length) {
+    document.getElementById('contenido').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🎉</div>
+        <div class="empty-text">No hay trabajadores en período de prueba</div>
+        <div class="empty-sub">con los filtros actuales</div>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  jefes.forEach(jefe => {
+    const workers = grupos[jefe];
+    const nV = workers.filter(w => w.estado === 'vencido').length;
+    const nC = workers.filter(w => w.estado === 'critico').length;
+    const nP = workers.filter(w => w.estado === 'proximo').length;
+    const nG = workers.filter(w => w.estado === 'vigente').length;
+
+    const badgesHtml = [
+      nV ? `<span class="badge badge-danger"><span class="dot"></span>${nV} vencido${nV>1?'s':''}</span>` : '',
+      nC ? `<span class="badge badge-danger"><span class="dot"></span>${nC} crítico${nC>1?'s':''}</span>` : '',
+      nP ? `<span class="badge badge-warning">${nP} por vencer</span>` : '',
+      nG ? `<span class="badge badge-success">${nG} en período</span>` : '',
+    ].filter(Boolean).join('');
+
+    const filas = workers
+      .sort((a,b) => (a.dias ?? 999) - (b.dias ?? 999))
+      .map(w => {
+        const pct = w.fechaFin
+          ? Math.min(100, Math.max(0, Math.round(
+              (1 - (w.dias > 0 ? w.dias : 0) / 60) * 100
+            )))
+          : 0;
+        const color = w.estado === 'vencido' ? 'var(--danger)'
+                    : w.estado === 'critico' ? 'var(--danger)'
+                    : w.estado === 'proximo' ? 'var(--warning)'
+                    : 'var(--success)';
+        return `<tr>
+          <td>${w.nombre}</td>
+          <td>${w.cedula || '—'}</td>
+          <td>${w.cargo || '—'}</td>
+          <td>${w.ciudad || '—'}</td>
+          <td>${fmtDate(w.fecha_ingreso)}</td>
+          <td>${fmtDate(w.fechaFin)}</td>
+          <td>
+            ${estadoBadge(w.dias)}
+            <div class="progress-bar" style="width:80px">
+              <div class="progress-fill" style="width:${pct}%;background:${color}"></div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+    const jId = CSS.escape(jefe.replace(/\s+/g, '_'));
+
+    html += `
+    <div class="jefe-card" id="card_${jId}">
+      <div class="jefe-header" onclick="toggleJefe('${jId}')">
+        <div class="jefe-avatar">${avatarLetras(jefe)}</div>
+        <div class="jefe-info">
+          <div class="jefe-name">${jefe}</div>
+          <div class="jefe-count">${workers.length} trabajador${workers.length!==1?'es':''} en período de prueba</div>
+        </div>
+        <div class="jefe-badges">${badgesHtml}</div>
+        <span class="chevron" id="chev_${jId}">›</span>
+      </div>
+      <div class="jefe-actions" id="act_${jId}" style="display:none">
+        <button class="btn btn-copy btn-sm" onclick="abrirMensaje('${escapeStr(jefe)}')">
+          📋 Generar mensaje
+        </button>
+        <button class="btn btn-whatsapp btn-sm" onclick="abrirMensajeWA('${escapeStr(jefe)}')">
+          📲 WhatsApp
+        </button>
+      </div>
+      <div class="jefe-body" id="body_${jId}">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th><th>Cédula</th><th>Cargo</th><th>Ciudad</th>
+                <th>Ingreso</th><th>Fin período</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>${filas}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('contenido').innerHTML = html;
+}
+
+function escapeStr(s) {
+  return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function toggleJefe(jId) {
+  const body  = document.getElementById('body_'  + jId);
+  const chev  = document.getElementById('chev_'  + jId);
+  const act   = document.getElementById('act_'   + jId);
+  const hdr   = document.querySelector (`#card_${jId} .jefe-header`);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+  act.style.display = isOpen ? 'none' : 'flex';
+  hdr.classList.toggle('open', !isOpen);
+}
+
+function expandAll() {
+  const cards = document.querySelectorAll('.jefe-card');
+  cards.forEach(card => {
+    const id = card.id.replace('card_', '');
+    const body = document.getElementById('body_' + id);
+    if (!body.classList.contains('open')) toggleJefe(id);
+  });
+}
+
+/* ── Mensajes ─────────────────────────────────── */
+let _mensajeParaWA = '';
+
+function generarMensaje(jefe) {
+  const hoy = new Date().toLocaleDateString('es-CO', {
+    timeZone: 'America/Bogota',
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  const workers = _data.filter(w => {
+    const j = w.jefe && w.jefe.trim() ? w.jefe.trim() : '(Sin jefe asignado)';
+    return j === jefe;
+  }).sort((a,b) => (a.dias ?? 999) - (b.dias ?? 999));
+
+  const lineas = workers.map(w => {
+    const estadoTexto = w.estado === 'vencido' ? '⚠️ VENCIDO'
+      : w.estado === 'critico' ? `🔴 Vence en ${w.dias} día${w.dias!==1?'s':''}`
+      : w.estado === 'proximo' ? `🟡 Vence en ${w.dias} días`
+      : `🟢 Vence en ${w.dias} días`;
+    return `• ${w.nombre} (${w.cargo || 'sin cargo'}) — Fin período: ${fmtDate(w.fechaFin)} — ${estadoTexto}`;
+  }).join('\n');
+
+  const hayVencidos = workers.some(w => w.estado === 'vencido');
+  const hayCriticos = workers.some(w => w.estado === 'critico');
+
+  let cierre = 'Quedo atento/a a tus comentarios.';
+  if (hayVencidos) {
+    cierre = '⚠️ Algunos períodos ya vencieron. Te pido confirmar a la brevedad si se va a continuar o no con cada trabajador.';
+  } else if (hayCriticos) {
+    cierre = '🔴 Algunos trabajadores vencen en menos de 7 días. Por favor confirma tu decisión lo antes posible.';
+  }
+
+  return `📋 *Recordatorio – Período de Prueba*
+📅 ${hoy}
+
+Hola ${jefe}, te escribimos desde Gestión Humana para informarte que los siguientes trabajadores a tu cargo tienen el período de prueba próximo a vencer o ya vencido:
+
+${lineas}
+
+El período de prueba en Colombia es de *2 meses* desde el ingreso. Durante este tiempo puedes decidir continuar o no con el trabajador. ${cierre}
+
+Gestión Humana · GH PRO`;
+}
+
+function abrirMensaje(jefe) {
+  const msg = generarMensaje(jefe);
+  _mensajeParaWA = msg;
+  document.getElementById('modalTitle').textContent = `Mensaje para: ${jefe}`;
+  document.getElementById('msgBox').value = msg;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function abrirMensajeWA(jefe) {
+  const msg = generarMensaje(jefe);
+  _mensajeParaWA = msg;
+  document.getElementById('modalTitle').textContent = `Mensaje para: ${jefe}`;
+  document.getElementById('msgBox').value = msg;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function cerrarModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+async function copiarMensaje() {
+  const texto = document.getElementById('msgBox').value;
+  try {
+    await navigator.clipboard.writeText(texto);
+    toast('Mensaje copiado al portapapeles ✓');
+  } catch {
+    // Fallback
+    const ta = document.getElementById('msgBox');
+    ta.select();
+    document.execCommand('copy');
+    toast('Mensaje copiado ✓');
+  }
+}
+
+function abrirWhatsApp() {
+  const texto = document.getElementById('msgBox').value;
+  const url = 'https://wa.me/?text=' + encodeURIComponent(texto);
+  window.open(url, '_blank');
+}
+
+// Cerrar modal al hacer click fuera
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) cerrarModal();
+});
+
+/* ── Init ─────────────────────────────────────── */
+cargar();
+</script>
+</body>
+</html>
