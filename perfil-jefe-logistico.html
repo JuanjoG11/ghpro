@@ -12,7 +12,7 @@
     .topbar-logo { font-weight: 800; font-size: 1rem; }
     .topbar-title { font-size: .88rem; color: rgba(255,255,255,.65); }
     .topbar-badge { background: rgba(255,255,255,.15); color: #fff; font-size: .75rem; padding: .2em .8em; border-radius: 99px; font-weight: 600; }
-    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; cursor: pointer; text-decoration: none; }
+    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; cursor: pointer; text-decoration: none; white-space: nowrap; }
     .topbar-back:hover { background: rgba(255,255,255,.1); color: #fff; }
     .hero { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); color: #fff; padding: 2rem 2rem 1.5rem; }
     .hero-sup { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.55); margin-bottom: .3rem; }
@@ -37,7 +37,6 @@
     .tag-nivel { background: #f1f5f9; color: #475569; }
     .tag-perfil { background: #fef9c3; color: #854d0e; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
-    @media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
     .card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 1.1rem 1.25rem; }
     .card h3 { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .75rem; }
     .card ul { margin: 0 0 0 1.1rem; }
@@ -53,6 +52,24 @@
     .tipo-T { background: #f1f5f9; color: #475569; } .tipo-L { background: #ede9fe; color: #5b21b6; }
     .tipo-F { background: #e0f2fe; color: #0369a1; } .tipo-LOG { background: #ecfdf5; color: #065f46; }
     .alert-tip { background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 8px; padding: .85rem 1rem; font-size: .86rem; color: #064e3b; margin-bottom: 1.25rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: .75rem 1rem; }
+      .topbar-title { display: none; }
+      .hero { padding: 1.25rem 1rem; }
+      .hero h1 { font-size: 1.3rem; }
+      .main { padding: 1rem; }
+      .tab { min-width: calc(50% - .2rem); }
+      /* Tabla → tarjetas */
+      .comp-tabla thead { display: none; }
+      .comp-tabla tr { display: block; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: .75rem; padding: .75rem; }
+      .comp-tabla td { display: block; padding: .3rem 0; border: none; font-size: .85rem; }
+      .comp-tabla td::before { content: attr(data-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #64748b; display: block; margin-bottom: .15rem; }
+    }
   </style>
 </head>
 <body>
@@ -128,14 +145,54 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuida la mercancía como si fuera propia. Reporta daños que detecta aunque no los causó.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Llega antes de la hora de ingreso de tractomulas. Avisa si tiene un imprevisto.</td></tr>
-          <tr><td><strong>Trabajo en equipo</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Apoya al Auxiliar de separación en picos de trabajo sin que se lo pidas.</td></tr>
-          <tr><td><strong>Autocuidado y seguridad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Usa cinturón de seguridad, guantes y calzado de seguridad siempre. Técnica correcta de levantamiento. No puede haber brecha aquí.</td></tr>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>Entiende que el recibo correcto impacta directamente la entrega al cliente.</td></tr>
-          <tr><td><strong>Precisión en manejo de mercancía</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>Los conteos de recibo coinciden con el archivo ciego. No hay diferencias por error de conteo.</td></tr>
-          <tr><td><strong>Orden y organización</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>Cada referencia en su posición. El cuarto frío organizado por proveedor y fecha.</td></tr>
-          <tr><td><strong>Cumplimiento de tiempos</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>El recibo no retrasa la separación ni el despacho del día.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuida la mercancía como si fuera propia. Reporta daños que detecta aunque no los causó.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Llega antes de la hora de ingreso de tractomulas. Avisa si tiene un imprevisto.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Trabajo en equipo</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Apoya al Auxiliar de separación en picos de trabajo sin que se lo pidas.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado y seguridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Usa cinturón de seguridad, guantes y calzado de seguridad siempre. Técnica correcta de levantamiento. No puede haber brecha aquí.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Entiende que el recibo correcto impacta directamente la entrega al cliente.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Precisión en manejo de mercancía</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Los conteos de recibo coinciden con el archivo ciego. No hay diferencias por error de conteo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orden y organización</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cada referencia en su posición. El cuarto frío organizado por proveedor y fecha.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Cumplimiento de tiempos</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El recibo no retrasa la separación ni el despacho del día.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -182,12 +239,42 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuando hay una diferencia en el cargue, la reporta antes de que salga el vehículo.</td></tr>
-          <tr><td><strong>Autocuidado</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Usa EPP en el cargue. Aplica técnicas seguras de manipulación de mercancía.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>Detecta que falta una referencia o que el conteo de canastillas no coincide antes de firmar el soporte.</td></tr>
-          <tr><td><strong>Orden y organización</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>Las averías clasificadas correctamente. El área de despacho siempre lista para el siguiente día.</td></tr>
-          <tr><td><strong>Precisión en manejo de mercancía</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-A">A</span></td><td>Los vehículos salen con exactamente lo que dice la programación. Cero diferencias por error de chequeo.</td></tr>
-          <tr><td><strong>Cumplimiento de tiempos</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-A">A</span></td><td>El cargue termina antes de las 7:00 a.m. todos los días. No retrasa la salida de rutas.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuando hay una diferencia en el cargue, la reporta antes de que salga el vehículo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Usa EPP en el cargue. Aplica técnicas seguras de manipulación de mercancía.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Detecta que falta una referencia o que el conteo de canastillas no coincide antes de firmar el soporte.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orden y organización</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Las averías clasificadas correctamente. El área de despacho siempre lista para el siguiente día.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Precisión en manejo de mercancía</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los vehículos salen con exactamente lo que dice la programación. Cero diferencias por error de chequeo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Cumplimiento de tiempos</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">El cargue termina antes de las 7:00 a.m. todos los días. No retrasa la salida de rutas.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -234,12 +321,42 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Reporta diferencias el mismo día, no al día siguiente.</td></tr>
-          <tr><td><strong>Autocuidado</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Usa EPP al manipular mercancía. Aplica técnicas seguras de levantamiento.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>El conteo de canastillas y devoluciones no tiene errores que generen diferencias en caja.</td></tr>
-          <tr><td><strong>Integridad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>El conteo es honesto. No ajusta números para cuadrar diferencias.</td></tr>
-          <tr><td><strong>Precisión en manejo de mercancía</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-A">A</span></td><td>Los soportes de conteo coinciden con lo real. Las averías están correctamente separadas.</td></tr>
-          <tr><td><strong>Orden y organización</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>Canastillas ubicadas correctamente. Área de recibo organizada al cierre del turno.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Reporta diferencias el mismo día, no al día siguiente.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Usa EPP al manipular mercancía. Aplica técnicas seguras de levantamiento.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">El conteo de canastillas y devoluciones no tiene errores que generen diferencias en caja.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Integridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El conteo es honesto. No ajusta números para cuadrar diferencias.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Precisión en manejo de mercancía</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los soportes de conteo coinciden con lo real. Las averías están correctamente separadas.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orden y organización</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Canastillas ubicadas correctamente. Área de recibo organizada al cierre del turno.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -285,12 +402,42 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>El informe diario de devoluciones está listo antes del cierre sin que se lo recuerden.</td></tr>
-          <tr><td><strong>Autocuidado</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Usa EPP al manipular mercancía devuelta, incluidos productos de Familia.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>Cada devolución con su concepto correcto. Las notas crédito cuadran con el físico.</td></tr>
-          <tr><td><strong>Integridad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>Solo autoriza notas crédito con soporte físico real. No aprueba devoluciones sin verificar.</td></tr>
-          <tr><td><strong>Precisión en manejo de mercancía</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-A">A</span></td><td>El recibo de Familia contra archivo ciego no tiene diferencias por error de conteo.</td></tr>
-          <tr><td><strong>Orden y organización</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>Mercancía devuelta en buen estado ubicada correctamente. Averías separadas sin mezclar.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El informe diario de devoluciones está listo antes del cierre sin que se lo recuerden.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Usa EPP al manipular mercancía devuelta, incluidos productos de Familia.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Cada devolución con su concepto correcto. Las notas crédito cuadran con el físico.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Integridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Solo autoriza notas crédito con soporte físico real. No aprueba devoluciones sin verificar.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Precisión en manejo de mercancía</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">El recibo de Familia contra archivo ciego no tiene diferencias por error de conteo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orden y organización</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Mercancía devuelta en buen estado ubicada correctamente. Averías separadas sin mezclar.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -337,13 +484,48 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuida el vehículo y la mercancía. Reporta novedades de la ruta aunque sean incómodas.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>El cuadre final siempre cuadra. Si hay diferencias, las reporta él antes de que se las descubras.</td></tr>
-          <tr><td><strong>Autocuidado</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Aplica normas de seguridad vial, usa cinturón, no usa celular manejando.</td></tr>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>Los clientes reciben la mercancía correcta, en buen estado, con trato amable.</td></tr>
-          <tr><td><strong>Integridad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>El dinero recaudado siempre llega completo. No hay diferencias recurrentes en el cuadre.</td></tr>
-          <tr><td><strong>Precisión logística</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-B">B</span></td><td>Entrega la mercancía correcta a cada cliente según la factura.</td></tr>
-          <tr><td><strong>Cumplimiento de tiempos</strong></td><td><span class="tipo-badge tipo-LOG">Logística</span></td><td><span class="grado g-A">A</span></td><td>Regresa en el horario establecido con el cuadre listo para caja.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuida el vehículo y la mercancía. Reporta novedades de la ruta aunque sean incómodas.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El cuadre final siempre cuadra. Si hay diferencias, las reporta él antes de que se las descubras.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Aplica normas de seguridad vial, usa cinturón, no usa celular manejando.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Los clientes reciben la mercancía correcta, en buen estado, con trato amable.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Integridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">El dinero recaudado siempre llega completo. No hay diferencias recurrentes en el cuadre.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Precisión logística</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Entrega la mercancía correcta a cada cliente según la factura.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Cumplimiento de tiempos</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-LOG">Logística</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Regresa en el horario establecido con el cuadre listo para caja.</td>
+          </tr>
         </tbody>
       </table>
     </div>

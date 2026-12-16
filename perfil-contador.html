@@ -11,7 +11,7 @@
     .topbar { background: var(--navy); color: #fff; padding: .85rem 2rem; display: flex; align-items: center; gap: 1rem; }
     .topbar-logo { font-weight: 800; } .topbar-title { font-size: .88rem; color: rgba(255,255,255,.65); }
     .topbar-badge { background: rgba(255,255,255,.15); color: #fff; font-size: .75rem; padding: .2em .8em; border-radius: 99px; font-weight: 600; }
-    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; }
+    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; white-space: nowrap; }
     .topbar-back:hover { background: rgba(255,255,255,.1); color: #fff; }
     .hero { background: linear-gradient(135deg, #1e3a5f 0%, #1e40af 100%); color: #fff; padding: 2rem 2rem 1.5rem; }
     .hero-sup { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.55); margin-bottom: .3rem; }
@@ -33,7 +33,6 @@
     .tag-pill { padding: .2em .75em; border-radius: 99px; font-size: .75rem; font-weight: 600; }
     .tag-area { background: #dbeafe; color: #1e40af; } .tag-nivel { background: #f1f5f9; color: #475569; } .tag-perfil { background: #fef9c3; color: #854d0e; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
-    @media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
     .card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 1.1rem 1.25rem; }
     .card h3 { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .75rem; }
     .card ul { margin: 0 0 0 1.1rem; } .card li { font-size: .88rem; margin-bottom: .3rem; color: #374151; }
@@ -47,6 +46,24 @@
     .tipo-badge { font-size: .72rem; font-weight: 600; padding: .15em .6em; border-radius: 99px; }
     .tipo-T { background: #f1f5f9; color: #475569; } .tipo-L { background: #ede9fe; color: #5b21b6; } .tipo-F { background: #e0f2fe; color: #0369a1; }
     .alert-tip { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 8px; padding: .85rem 1rem; font-size: .86rem; color: #1e40af; margin-bottom: 1.25rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: .75rem 1rem; }
+      .topbar-title { display: none; }
+      .hero { padding: 1.25rem 1rem; }
+      .hero h1 { font-size: 1.3rem; }
+      .main { padding: 1rem; }
+      .tab { min-width: calc(50% - .2rem); }
+      /* Tabla → tarjetas */
+      .comp-tabla thead { display: none; }
+      .comp-tabla tr { display: block; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: .75rem; padding: .75rem; }
+      .comp-tabla td { display: block; padding: .3rem 0; border: none; font-size: .85rem; }
+      .comp-tabla td::before { content: attr(data-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #64748b; display: block; margin-bottom: .15rem; }
+    }
   </style>
 </head>
 <body>
@@ -117,13 +134,48 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuida los documentos y soportes contables. Avisa si detecta algo inusual aunque no sea su responsabilidad.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Los registros están al día para el cierre mensual sin acumulaciones de última hora.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuando comete un error de registro, lo reporta de inmediato para corregirlo antes del cierre.</td></tr>
-          <tr><td><strong>Confidencialidad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>No comenta cifras, saldos ni información de proveedores fuera del área. No puede haber brecha aquí.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>Los registros no tienen errores de NIT, cuenta o valor. Verifica antes de guardar.</td></tr>
-          <tr><td><strong>Integridad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>No modifica registros sin autorización. Reporta cualquier irregularidad que detecte.</td></tr>
-          <tr><td><strong>Credibilidad técnica</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>Maneja el software contable y Excel con fluidez suficiente para su rol desde las primeras semanas.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuida los documentos y soportes contables. Avisa si detecta algo inusual aunque no sea su responsabilidad.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Los registros están al día para el cierre mensual sin acumulaciones de última hora.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuando comete un error de registro, lo reporta de inmediato para corregirlo antes del cierre.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Confidencialidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">No comenta cifras, saldos ni información de proveedores fuera del área. No puede haber brecha aquí.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los registros no tienen errores de NIT, cuenta o valor. Verifica antes de guardar.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Integridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">No modifica registros sin autorización. Reporta cualquier irregularidad que detecte.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Credibilidad técnica</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Maneja el software contable y Excel con fluidez suficiente para su rol desde las primeras semanas.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -170,13 +222,48 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Gestiona los cobros con firmeza pero sin dañar la relación comercial con el cliente.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>La cartera vencida muestra tendencia a bajar bajo su gestión, no a crecer.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Alerta al Contador cuando detecta un cliente con señales de no pago, sin esperar a que venza.</td></tr>
-          <tr><td><strong>Confidencialidad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>No comenta el estado de crédito de un cliente con personas ajenas al proceso.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>Los pagos aplicados coinciden exactamente con las facturas. No hay cruce de pagos entre clientes.</td></tr>
-          <tr><td><strong>Integridad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>Los acuerdos de pago los reporta siempre al Contador. No los gestiona de forma informal.</td></tr>
-          <tr><td><strong>Análisis de información</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-B">B</span></td><td>El informe de cartera identifica patrones: qué zona, qué asesor y qué tipo de cliente genera más mora.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Gestiona los cobros con firmeza pero sin dañar la relación comercial con el cliente.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">La cartera vencida muestra tendencia a bajar bajo su gestión, no a crecer.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Alerta al Contador cuando detecta un cliente con señales de no pago, sin esperar a que venza.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Confidencialidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">No comenta el estado de crédito de un cliente con personas ajenas al proceso.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los pagos aplicados coinciden exactamente con las facturas. No hay cruce de pagos entre clientes.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Integridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los acuerdos de pago los reporta siempre al Contador. No los gestiona de forma informal.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Análisis de información</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El informe de cartera identifica patrones: qué zona, qué asesor y qué tipo de cliente genera más mora.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -223,12 +310,42 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuando hay una diferencia en caja, la reporta antes de que se la descubras. No la oculta ni la intenta resolver solo.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>El cuadre de caja sale exacto de forma consistente. Las diferencias son excepcionales, no recurrentes.</td></tr>
-          <tr><td><strong>Autocuidado</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Aplica protocolos de seguridad para el manejo de efectivo (no revelar montos, rutas de consignación).</td></tr>
-          <tr><td><strong>Confidencialidad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>No comenta con nadie los montos de caja ni las rutas de consignación. No puede haber brecha aquí.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>Cuenta el dinero dos veces antes de registrar. Los billetes falsos los detecta en el momento del recibo.</td></tr>
-          <tr><td><strong>Integridad</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-A">A</span></td><td>En los arqueos sorpresivos, el efectivo siempre coincide con el registrado. Actitud completamente transparente.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuando hay una diferencia en caja, la reporta antes de que se la descubras. No la oculta ni la intenta resolver solo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El cuadre de caja sale exacto de forma consistente. Las diferencias son excepcionales, no recurrentes.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Aplica protocolos de seguridad para el manejo de efectivo (no revelar montos, rutas de consignación).</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Confidencialidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">No comenta con nadie los montos de caja ni las rutas de consignación. No puede haber brecha aquí.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Cuenta el dinero dos veces antes de registrar. Los billetes falsos los detecta en el momento del recibo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Integridad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">En los arqueos sorpresivos, el efectivo siempre coincide con el registrado. Actitud completamente transparente.</td>
+          </tr>
         </tbody>
       </table>
     </div>

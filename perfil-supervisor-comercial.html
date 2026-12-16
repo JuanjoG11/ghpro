@@ -11,7 +11,7 @@
     .topbar { background: var(--navy); color: #fff; padding: .85rem 2rem; display: flex; align-items: center; gap: 1rem; }
     .topbar-logo { font-weight: 800; } .topbar-title { font-size: .88rem; color: rgba(255,255,255,.65); }
     .topbar-badge { background: rgba(255,255,255,.15); color: #fff; font-size: .75rem; padding: .2em .8em; border-radius: 99px; font-weight: 600; }
-    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; }
+    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; white-space: nowrap; }
     .topbar-back:hover { background: rgba(255,255,255,.1); color: #fff; }
     .hero { background: linear-gradient(135deg, #92400e 0%, #b45309 100%); color: #fff; padding: 2rem 2rem 1.5rem; }
     .hero-sup { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.55); margin-bottom: .3rem; }
@@ -33,7 +33,6 @@
     .tag-pill { padding: .2em .75em; border-radius: 99px; font-size: .75rem; font-weight: 600; }
     .tag-area { background: #fef3c7; color: #92400e; } .tag-nivel { background: #f1f5f9; color: #475569; } .tag-perfil { background: #fef9c3; color: #854d0e; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
-    @media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
     .card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 1.1rem 1.25rem; }
     .card h3 { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .75rem; }
     .card ul { margin: 0 0 0 1.1rem; } .card li { font-size: .88rem; margin-bottom: .3rem; color: #374151; }
@@ -46,6 +45,24 @@
     .tipo-badge { font-size: .72rem; font-weight: 600; padding: .15em .6em; border-radius: 99px; }
     .tipo-T { background: #f1f5f9; color: #475569; } .tipo-F { background: #e0f2fe; color: #0369a1; } .tipo-C { background: #fce7f3; color: #9d174d; }
     .alert-tip { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 8px; padding: .85rem 1rem; font-size: .86rem; color: #92400e; margin-bottom: 1.25rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: .75rem 1rem; }
+      .topbar-title { display: none; }
+      .hero { padding: 1.25rem 1rem; }
+      .hero h1 { font-size: 1.3rem; }
+      .main { padding: 1rem; }
+      .tab { min-width: calc(50% - .2rem); }
+      /* Tabla → tarjetas */
+      .comp-tabla thead { display: none; }
+      .comp-tabla tr { display: block; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: .75rem; padding: .75rem; }
+      .comp-tabla td { display: block; padding: .3rem 0; border: none; font-size: .85rem; }
+      .comp-tabla td::before { content: attr(data-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #64748b; display: block; margin-bottom: .15rem; }
+    }
   </style>
 </head>
 <body>
@@ -115,14 +132,54 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuida el dispositivo móvil y los materiales de trabajo. Defiende la imagen de la empresa con los clientes.</td></tr>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Resuelve las quejas del cliente en la visita, no las deja para después. Tiene actitud de solución.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Llega a los indicadores de cobertura y efectividad de la zona sin que lo estés empujando.</td></tr>
-          <tr><td><strong>Trabajo en equipo</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Coordina bien con el Auxiliar logístico para las entregas. Comparte información de zona con el equipo.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>El cuadre de dinero siempre cuadra. Si hay diferencias, las reporta antes de que se las descubras.</td></tr>
-          <tr><td><strong>Orientación comercial</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-B">B</span></td><td>Conoce el portafolio completo y las ofertas vigentes. Puede explicarle al cliente por qué comprar.</td></tr>
-          <tr><td><strong>Técnica de ventas</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-B">B</span></td><td>No solo toma el pedido que el cliente pide — sugiere referencias nuevas y explica los beneficios.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-C">C</span></td><td>Los pedidos en el dispositivo móvil no tienen errores de precio o cantidad recurrentes.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuida el dispositivo móvil y los materiales de trabajo. Defiende la imagen de la empresa con los clientes.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Resuelve las quejas del cliente en la visita, no las deja para después. Tiene actitud de solución.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Llega a los indicadores de cobertura y efectividad de la zona sin que lo estés empujando.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Trabajo en equipo</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Coordina bien con el Auxiliar logístico para las entregas. Comparte información de zona con el equipo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El cuadre de dinero siempre cuadra. Si hay diferencias, las reporta antes de que se las descubras.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación comercial</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Conoce el portafolio completo y las ofertas vigentes. Puede explicarle al cliente por qué comprar.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Técnica de ventas</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">No solo toma el pedido que el cliente pide — sugiere referencias nuevas y explica los beneficios.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-C">C</span></td>
+            <td data-label="¿Qué observar?">Los pedidos en el dispositivo móvil no tienen errores de precio o cantidad recurrentes.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -168,13 +225,48 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Se preocupa por dejar la zona bien cuando termina el reemplazo, no solo cumplir el día.</td></tr>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Los clientes no sienten diferencia en el servicio cuando el asesor titular no está.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Los indicadores de la zona no bajan durante el reemplazo. Si bajan, tiene un análisis de por qué.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Entrega la zona al asesor nuevo en el mismo estado o mejor que como la recibió.</td></tr>
-          <tr><td><strong>Orientación comercial</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-B">B</span></td><td>Conoce el portafolio de todos los proveedores sin necesitar consultarte.</td></tr>
-          <tr><td><strong>Técnica de ventas</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-B">B</span></td><td>Cuando capacita al asesor nuevo, le enseña el proceso de venta completo, no solo cómo usar el dispositivo.</td></tr>
-          <tr><td><strong>Atención al detalle</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-C">C</span></td><td>La maestra de clientes que deja actualizada no tiene errores de dirección o contacto.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Se preocupa por dejar la zona bien cuando termina el reemplazo, no solo cumplir el día.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los clientes no sienten diferencia en el servicio cuando el asesor titular no está.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los indicadores de la zona no bajan durante el reemplazo. Si bajan, tiene un análisis de por qué.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Entrega la zona al asesor nuevo en el mismo estado o mejor que como la recibió.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación comercial</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Conoce el portafolio de todos los proveedores sin necesitar consultarte.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Técnica de ventas</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuando capacita al asesor nuevo, le enseña el proceso de venta completo, no solo cómo usar el dispositivo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Atención al detalle</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-C">C</span></td>
+            <td data-label="¿Qué observar?">La maestra de clientes que deja actualizada no tiene errores de dirección o contacto.</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -221,13 +313,48 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuida la exhibición como si fuera su propio negocio. Defiende el espacio de la marca.</td></tr>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Cuando el consumidor le pregunta algo del producto, responde con conocimiento y amabilidad.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>El presupuesto de zona no cae por falta de gestión en el punto.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Llega al punto de venta a la hora acordada. No hay reclamaciones del supermercado por ausencia.</td></tr>
-          <tr><td><strong>Autocuidado</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-B">B</span></td><td>Aplica BPM en la manipulación de productos refrigerados. Revisa temperaturas.</td></tr>
-          <tr><td><strong>Orientación comercial</strong></td><td><span class="tipo-badge tipo-F">Funcional</span></td><td><span class="grado g-C">C</span></td><td>Conoce el portafolio que maneja y puede explicarle al comprador del supermercado por qué pedirlo.</td></tr>
-          <tr><td><strong>Técnica de ventas</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-A">A</span></td><td>Ofrece degustación, sugiere pedido basado en la rotación y el historial del punto. No espera a que le pidan.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuida la exhibición como si fuera su propio negocio. Defiende el espacio de la marca.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Cuando el consumidor le pregunta algo del producto, responde con conocimiento y amabilidad.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El presupuesto de zona no cae por falta de gestión en el punto.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Llega al punto de venta a la hora acordada. No hay reclamaciones del supermercado por ausencia.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Autocuidado</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Aplica BPM en la manipulación de productos refrigerados. Revisa temperaturas.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación comercial</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-F">Funcional</span></td>
+            <td data-label="Grado"><span class="grado g-C">C</span></td>
+            <td data-label="¿Qué observar?">Conoce el portafolio que maneja y puede explicarle al comprador del supermercado por qué pedirlo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Técnica de ventas</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Ofrece degustación, sugiere pedido basado en la rotación y el historial del punto. No espera a que le pidan.</td>
+          </tr>
         </tbody>
       </table>
     </div>

@@ -11,7 +11,7 @@
     .topbar { background: var(--navy); color: #fff; padding: .85rem 2rem; display: flex; align-items: center; gap: 1rem; }
     .topbar-logo { font-weight: 800; } .topbar-title { font-size: .88rem; color: rgba(255,255,255,.65); }
     .topbar-badge { background: rgba(255,255,255,.15); color: #fff; font-size: .75rem; padding: .2em .8em; border-radius: 99px; font-weight: 600; }
-    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; }
+    .topbar-back { margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); font-size: .78rem; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; white-space: nowrap; }
     .topbar-back:hover { background: rgba(255,255,255,.1); color: #fff; }
     .hero { background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); color: #fff; padding: 2rem 2rem 1.5rem; }
     .hero-sup { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.55); margin-bottom: .3rem; }
@@ -33,7 +33,6 @@
     .tag-pill { padding: .2em .75em; border-radius: 99px; font-size: .75rem; font-weight: 600; }
     .tag-area { background: #fee2e2; color: #991b1b; } .tag-nivel { background: #f1f5f9; color: #475569; } .tag-perfil { background: #fef9c3; color: #854d0e; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
-    @media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
     .card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--border); padding: 1.1rem 1.25rem; }
     .card h3 { font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .75rem; }
     .card ul { margin: 0 0 0 1.1rem; } .card li { font-size: .88rem; margin-bottom: .3rem; color: #374151; }
@@ -47,6 +46,24 @@
     .tipo-T { background: #f1f5f9; color: #475569; } .tipo-L { background: #ede9fe; color: #5b21b6; }
     .tipo-F { background: #e0f2fe; color: #0369a1; } .tipo-C { background: #fce7f3; color: #9d174d; }
     .alert-tip { background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 8px; padding: .85rem 1rem; font-size: .86rem; color: #7c2d12; margin-bottom: 1.25rem; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: .75rem 1rem; }
+      .topbar-title { display: none; }
+      .hero { padding: 1.25rem 1rem; }
+      .hero h1 { font-size: 1.3rem; }
+      .main { padding: 1rem; }
+      .tab { min-width: calc(50% - .2rem); }
+      /* Tabla → tarjetas */
+      .comp-tabla thead { display: none; }
+      .comp-tabla tr { display: block; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: .75rem; padding: .75rem; }
+      .comp-tabla td { display: block; padding: .3rem 0; border: none; font-size: .85rem; }
+      .comp-tabla td::before { content: attr(data-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; color: #64748b; display: block; margin-bottom: .15rem; }
+    }
   </style>
 </head>
 <body>
@@ -111,16 +128,66 @@
       <table class="comp-tabla">
         <thead><tr><th>Competencia</th><th>Tipo</th><th>Grado</th><th>¿Qué observar?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Sentido de pertenencia</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Defiende los resultados del equipo como propios. Trabaja más cuando hay una meta en riesgo.</td></tr>
-          <tr><td><strong>Orientación al cliente</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Acompaña a los asesores en campo y los entrena en servicio al cliente.</td></tr>
-          <tr><td><strong>Orientación a resultados</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Los indicadores del equipo muestran mejora continua. Tiene planes de acción claros cuando hay desviaciones.</td></tr>
-          <tr><td><strong>Trabajo en equipo</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Los asesores lo perciben como apoyo, no como controlador. Resuelve conflictos internos con madurez.</td></tr>
-          <tr><td><strong>Responsabilidad</strong></td><td><span class="tipo-badge tipo-T">Transversal</span></td><td><span class="grado g-A">A</span></td><td>Cuando un indicador falla, lo reporta con análisis de causa, no con excusas.</td></tr>
-          <tr><td><strong>Liderazgo</strong></td><td><span class="tipo-badge tipo-L">Liderazgo</span></td><td><span class="grado g-B">B</span></td><td>Los asesores saben qué se espera de ellos. El supervisor da retroalimentación directa y constructiva.</td></tr>
-          <tr><td><strong>Toma de decisiones</strong></td><td><span class="tipo-badge tipo-L">Liderazgo</span></td><td><span class="grado g-B">B</span></td><td>Resuelve situaciones de campo sin escalar todo al Coordinador. Decisiones coherentes con la estrategia.</td></tr>
-          <tr><td><strong>Planificación</strong></td><td><span class="tipo-badge tipo-L">Liderazgo</span></td><td><span class="grado g-B">B</span></td><td>El plan comercial mensual llega antes de que comience el mes, no el día 5.</td></tr>
-          <tr><td><strong>Orientación comercial</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-A">A</span></td><td>Conoce el portafolio, los márgenes y los indicadores clave. Habla con datos en las reuniones.</td></tr>
-          <tr><td><strong>Técnica de ventas</strong></td><td><span class="tipo-badge tipo-C">Comercial</span></td><td><span class="grado g-A">A</span></td><td>Cuando acompaña a un asesor en campo, demuestra cómo se hace.</td></tr>
+          <tr>
+            <td data-label="Competencia"><strong>Sentido de pertenencia</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Defiende los resultados del equipo como propios. Trabaja más cuando hay una meta en riesgo.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación al cliente</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Acompaña a los asesores en campo y los entrena en servicio al cliente.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación a resultados</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los indicadores del equipo muestran mejora continua. Tiene planes de acción claros cuando hay desviaciones.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Trabajo en equipo</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Los asesores lo perciben como apoyo, no como controlador. Resuelve conflictos internos con madurez.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Responsabilidad</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-T">Transversal</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Cuando un indicador falla, lo reporta con análisis de causa, no con excusas.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Liderazgo</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-L">Liderazgo</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Los asesores saben qué se espera de ellos. El supervisor da retroalimentación directa y constructiva.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Toma de decisiones</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-L">Liderazgo</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">Resuelve situaciones de campo sin escalar todo al Coordinador. Decisiones coherentes con la estrategia.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Planificación</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-L">Liderazgo</span></td>
+            <td data-label="Grado"><span class="grado g-B">B</span></td>
+            <td data-label="¿Qué observar?">El plan comercial mensual llega antes de que comience el mes, no el día 5.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Orientación comercial</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Conoce el portafolio, los márgenes y los indicadores clave. Habla con datos en las reuniones.</td>
+          </tr>
+          <tr>
+            <td data-label="Competencia"><strong>Técnica de ventas</strong></td>
+            <td data-label="Tipo"><span class="tipo-badge tipo-C">Comercial</span></td>
+            <td data-label="Grado"><span class="grado g-A">A</span></td>
+            <td data-label="¿Qué observar?">Cuando acompaña a un asesor en campo, demuestra cómo se hace.</td>
+          </tr>
         </tbody>
       </table>
     </div>
