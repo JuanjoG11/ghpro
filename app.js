@@ -1,4 +1,4 @@
-﻿﻿/* ============================================================
+/* ============================================================
    GH PRO — app.js
    Lógica principal — usa Supabase como backend
    ============================================================ */
@@ -670,6 +670,7 @@ function agruparEntregas(lista) {
     else if (artLower.includes('pantalon') || artLower.includes('jean')) icono = '👖';
     else if (artLower.includes('chaqueta')) icono = '🧥';
     else if (artLower.includes('bota') || artLower.includes('calzado')) icono = '🥾';
+    else if (artLower.includes('chaleco')) icono = '🦺';
     else if (artLower.includes('casco') || artLower.includes('guante') || artLower.includes('epp')) icono = '⛑️';
 
     let nombreCorto = (e.articulo_nombre || '').split('(')[0].trim();
@@ -822,7 +823,7 @@ async function iniciarModalEntrega() {
 // ── Generar Opciones agrupadas de Prendas ─────────────────────
 function _generarOptgroupsPrendas(prendaSelTipoRef = '') {
   const lista = Cache.prendas || [];
-  const tipos = ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp'];
+  const tipos = ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp', 'chaleco'];
   const meta = DotacionPrendas.TIPO_LABEL;
 
   let optgroupsHtml = '<option value="">Seleccionar artículo...</option>';
@@ -909,7 +910,7 @@ function entregaPrendaCambiada(selPrenda) {
 
   let opts = '<option value="">Seleccionar género / talla...</option>';
   variantes.forEach(p => {
-    const genLabel = p.genero === 'hombre' ? '👨 Hombre' : p.genero === 'mujer' ? '👩 Mujer' : (p.genero === 'bodega' ? '🏭 Bodega' : '❄️ Cuarto Frío');
+    const genLabel = prendaGeneroLabel(p.genero);
     const stock = p.stock || 0;
     const stockTxt = stock > 0 ? `(Stock: ${stock})` : `(Agotado - 0)`;
     opts += `<option value="${p.id}" data-stock="${stock}">${genLabel} · Talla ${p.talla} ${stockTxt}</option>`;
@@ -1043,7 +1044,7 @@ async function guardarEntrega() {
 
   for (let i = 0; i < itemsAEntregar.length; i++) {
     const { prenda, cantidad } = itemsAEntregar[i];
-    const genLabel = prenda.genero === 'hombre' ? 'Hombre' : prenda.genero === 'mujer' ? 'Mujer' : (prenda.genero === 'bodega' ? 'Bodega' : 'Cuarto Frío');
+    const genLabel = prendaGeneroPlain(prenda.genero);
     const tipoLabel = DotacionPrendas.TIPO_LABEL[prenda.tipo]?.label || prenda.tipo;
     const articuloNombre = `${prenda.referencia} (${tipoLabel} - ${genLabel})`;
 
@@ -1088,7 +1089,7 @@ async function guardarEntrega() {
       entregadoPor: entregadoPor,
       obs: obsGeneral,
       items: itemsAEntregar.map(it => {
-        const genLabel = it.prenda.genero === 'hombre' ? 'Hombre' : it.prenda.genero === 'mujer' ? 'Mujer' : (it.prenda.genero === 'bodega' ? 'Bodega' : 'Cuarto Frío');
+        const genLabel = prendaGeneroPlain(it.prenda.genero);
         const tipoLabel = DotacionPrendas.TIPO_LABEL[it.prenda.tipo]?.label || it.prenda.tipo;
         return {
           referencia: it.prenda.referencia,
@@ -1293,7 +1294,7 @@ async function guardarEdicionEntrega() {
 
   // 2. Procesar actualizaciones e inserciones
   for (const it of itemsNuevos) {
-    const genLabel = it.prenda.genero === 'hombre' ? 'Hombre' : it.prenda.genero === 'mujer' ? 'Mujer' : (it.prenda.genero === 'bodega' ? 'Bodega' : 'Cuarto Frío');
+    const genLabel = prendaGeneroPlain(it.prenda.genero);
     const tipoLabel = DotacionPrendas.TIPO_LABEL[it.prenda.tipo]?.label || it.prenda.tipo;
     const articuloNombre = `${it.prenda.referencia} (${tipoLabel} - ${genLabel})`;
 
@@ -1437,7 +1438,7 @@ function poblarSelectDotacion(selId) {
   sel.innerHTML = '<option value="">Seleccionar artículo...</option>';
 
   // Agrupar por tipo para mostrar optgroups
-  const tipos = ['camisa', 'pantalon', 'chaqueta', 'calzado'];
+  const tipos = ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp', 'chaleco'];
   const meta = DotacionPrendas.TIPO_LABEL;
 
   tipos.forEach(tipo => {
@@ -3597,6 +3598,24 @@ async function exportarExamenes() {
 Cache.prendas = null;
 
 // ── Render principal ───────────────────────────────────────────
+// Metadatos de agrupacion (genero / area / unisex)
+const PRENDA_GRUPO_META = {
+  hombre:      { icon: '👨', label: 'HOMBRE',       pretty: 'Hombre',      color: 'background:linear-gradient(135deg,rgba(58,130,200,0.25),rgba(58,130,200,0.1))' },
+  mujer:       { icon: '👩', label: 'MUJER',        pretty: 'Mujer',       color: 'background:linear-gradient(135deg,rgba(200,58,150,0.25),rgba(200,58,150,0.1))' },
+  unisex:      { icon: '🦺', label: 'UNISEX',       pretty: 'Unisex',      color: 'background:linear-gradient(135deg,rgba(220,140,40,0.25),rgba(220,140,40,0.1))' },
+  bodega:      { icon: '🏭', label: 'BODEGA',       pretty: 'Bodega',      color: 'background:linear-gradient(135deg,rgba(58,200,130,0.25),rgba(58,200,130,0.1))' },
+  cuarto_frio: { icon: '❄️', label: 'CUARTO FRíO', pretty: 'Cuarto Frío', color: 'background:linear-gradient(135deg,rgba(58,180,220,0.25),rgba(58,180,220,0.1))' },
+};
+
+function prendaGeneroLabel(g) {
+  const m = PRENDA_GRUPO_META[g];
+  return m ? m.icon + ' ' + m.pretty : g;
+}
+
+function prendaGeneroPlain(g) {
+  return PRENDA_GRUPO_META[g]?.pretty || g;
+}
+
 async function renderDotacionPrendas() {
   showLoading(true);
   try {
@@ -3606,7 +3625,7 @@ async function renderDotacionPrendas() {
     _renderPrendasStats(lista);
 
     // Renderizar cada tipo en su tab
-    ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp'].forEach(tipo => {
+    ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp', 'chaleco'].forEach(tipo => {
       const subtipo = lista.filter(r => r.tipo === tipo);
       _renderPrendasTabla(tipo, subtipo);
     });
@@ -3619,7 +3638,7 @@ function _renderPrendasStats(lista) {
   const el = document.getElementById('prendasStats');
   if (!el) return;
 
-  const tipos = ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp'];
+  const tipos = ['camisa', 'pantalon', 'chaqueta', 'calzado', 'epp', 'chaleco'];
   const stockBajo = DotacionPrendas.stockBajo(lista).length;
 
   el.innerHTML = tipos.map(tipo => {
@@ -3662,15 +3681,15 @@ function _renderPrendasTabla(tipo, lista) {
     // Filtrar referencias que no tienen datos para este genero (fix: CROCS y Conjunto Antifluido)
     refs = refs.filter(ref => agrupado[ref]?.[genero] !== undefined);
     if (!refs.length) return '';
-    const colorHeader = genero === 'hombre'
-      ? 'background:linear-gradient(135deg,rgba(58,130,200,0.25),rgba(58,130,200,0.1))'
-      : 'background:linear-gradient(135deg,rgba(200,58,150,0.25),rgba(200,58,150,0.1))';
-    const iconoGenero = genero === 'hombre' ? '👨' : '👩';
-
+    const gMeta = PRENDA_GRUPO_META[genero] || { icon: '📦', label: String(genero).toUpperCase(), pretty: genero };
+    const colorHeader = gMeta.color;
+    const iconoGenero = gMeta.icon;
+    const tituloGenero = gMeta.label;
+    
     return `
       <div class="prenda-tabla-wrap">
         <div class="prenda-tabla-header" style="${colorHeader}">
-          ${iconoGenero} ${genero === 'hombre' ? 'HOMBRE' : 'MUJER'}
+          ${iconoGenero} ${tituloGenero}
         </div>
         <div style="overflow-x:auto">
           <table class="prenda-tabla">
@@ -3806,6 +3825,9 @@ function _renderPrendasTabla(tipo, lista) {
     };
     html = generarTablaArea('bodega', tallasDef.bodega, referencias);
     html += generarTablaArea('cuarto_frio', tallasDef.cuarto_frio, referencias);
+  } else if (tipo === 'chaleco') {
+    // Chalecos brigadistas: prenda unisex, una sola tabla
+    html = generarTablaGenero('unisex', tallasDef.unisex, referencias);
   } else {
     // Camisas, chaquetas, calzado: mismas tallas → una tabla con sección por género
     html = generarTablaGenero('hombre', tallasDef.hombre, referencias);
@@ -3871,7 +3893,7 @@ function prendasEditar(id) {
 
   document.getElementById('peId').value = row.id;
   document.getElementById('peInfo').textContent =
-    `${DotacionPrendas.TIPO_LABEL[row.tipo]?.icon || ''} ${row.referencia} · ${row.genero === 'hombre' ? '👨 Hombre' : '👩 Mujer'} · Talla ${row.talla}`;
+    `${DotacionPrendas.TIPO_LABEL[row.tipo]?.icon || ''} ${row.referencia} · ${prendaGeneroLabel(row.genero)} · Talla ${row.talla}`;
   document.getElementById('peStock').value = row.stock;
   document.getElementById('peStockMin').value = row.stock_min;
   document.getElementById('peObs').value = row.obs || '';
@@ -3911,7 +3933,7 @@ async function exportarPrendas() {
   const headers = ['Tipo', 'Referencia', 'Género', 'Talla', 'Stock', 'Stock Mínimo', 'Observaciones'];
   const rows = data.map(r => [
     DotacionPrendas.TIPO_LABEL[r.tipo]?.label || r.tipo,
-    r.referencia, r.genero, r.talla,
+    r.referencia, prendaGeneroPlain(r.genero), r.talla,
     r.stock, r.stock_min, r.obs || '',
   ]);
   downloadCSV('dotacion_prendas', headers, rows);

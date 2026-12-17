@@ -5,9 +5,10 @@
 -- ============================================================
 
 -- ── TABLA ÚNICA DE PRENDAS ───────────────────────────────────
--- tipo     : 'camisa' | 'pantalon' | 'chaqueta' | 'calzado' | 'epp'
--- genero   : 'hombre' | 'mujer' | 'bodega' | 'cuarto_frio'
---            (bodega y cuarto_frio solo aplican para tipo 'epp')
+-- tipo     : 'camisa' | 'pantalon' | 'chaqueta' | 'calzado' | 'epp' | 'chaleco'
+-- genero   : 'hombre' | 'mujer' | 'bodega' | 'cuarto_frio' | 'unisex'
+--            (bodega y cuarto_frio solo aplican para tipo 'epp';
+--             unisex solo aplica para tipo 'chaleco' — sección Brigadistas)
 -- talla    : texto libre
 --   · camisa / chaqueta : S  M  L  XL  XXL          (ambos)
 --   · pantalon hombre   : 28 30 32 34 36 38
@@ -15,12 +16,13 @@
 --   · calzado hombre    : 35 36 37 38 39 40 41 42 43 44 45
 --   · calzado mujer     : 34 35 36 37 38 39 40 41 42 43 44 45
 --   · epp               : M  L  (bodega y cuarto_frio)
+--   · chaleco           : S  M  L  XL  (unisex · Brigadistas)
 
 create table if not exists dotacion_prendas (
   id          uuid primary key default gen_random_uuid(),
-  tipo        text not null check (tipo in ('camisa','pantalon','chaqueta','calzado')),
+  tipo        text not null check (tipo in ('camisa','pantalon','chaqueta','calzado','epp','chaleco')),
   referencia  text not null,
-  genero      text not null check (genero in ('hombre','mujer')),
+  genero      text not null check (genero in ('hombre','mujer','bodega','cuarto_frio','unisex')),
   talla       text not null,
   stock       integer not null default 0 check (stock >= 0),
   stock_min   integer not null default 2,
@@ -119,6 +121,12 @@ on conflict (tipo, referencia, genero, talla) do nothing;
 -- ── CONJUNTO ANTIFLUIDO DAMA: chaqueta · tallas S, M, L, XL ────────
 insert into dotacion_prendas (tipo, referencia, genero, talla, stock_min)
 select 'chaqueta', 'Conjunto Antifluido Dama', 'mujer', t.talla, 2
+from (values ('S'), ('M'), ('L'), ('XL')) as t(talla)
+on conflict (tipo, referencia, genero, talla) do nothing;
+
+-- ── CHALECO BRIGADISTA: unisex · tallas S M L XL ──────────────
+insert into dotacion_prendas (tipo, referencia, genero, talla, stock_min)
+select 'chaleco', 'Chaleco', 'unisex', t.talla, 2
 from (values ('S'), ('M'), ('L'), ('XL')) as t(talla)
 on conflict (tipo, referencia, genero, talla) do nothing;
 

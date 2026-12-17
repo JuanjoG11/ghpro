@@ -1217,7 +1217,7 @@ const ExamenesMedicos = {
 /* ============================================================
    DOTACION PRENDAS — capa de datos
    Tabla: dotacion_prendas
-   Tipos: camisa · pantalon · chaqueta · calzado
+   Tipos: camisa · pantalon · chaqueta · calzado · epp · chaleco (Brigadistas)
    ============================================================ */
 const DotacionPrendas = {
 
@@ -1237,6 +1237,9 @@ const DotacionPrendas = {
       bodega:      ['M','L'],
       cuarto_frio: ['M','L'],
     },
+    chaleco: {
+      unisex: ['S','M','L','XL'],
+    },
   },
 
   REFERENCIAS: {
@@ -1250,14 +1253,16 @@ const DotacionPrendas = {
     chaqueta: ['Chaqueta Cuarto Frío'],
     calzado:  ['Bota de Seguridad con Puntera'],
     epp:      ['Casco', 'Barbuquejo', 'Guantes'],
+    chaleco:  ['Chaleco'],
   },
 
   TIPO_LABEL: {
     camisa:   { label: 'Camisas',   icon: '👕' },
     pantalon: { label: 'Pantalones', icon: '👖' },
     chaqueta: { label: 'Chaquetas', icon: '🧥' },
-    calzado:  { label: 'Calzado',   icon: '🥾' },
-    epp:      { label: 'EPP',       icon: '⛑️' },
+    calzado:  { label: 'Calzado',     icon: '🥾' },
+    epp:      { label: 'EPP',         icon: '⛑️' },
+    chaleco:  { label: 'Brigadistas', icon: '🦺' },
   },
 
   /* ── CRUD ── */
