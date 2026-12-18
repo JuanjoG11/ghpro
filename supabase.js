@@ -1418,3 +1418,66 @@ const Visitas = {
     return !sbErr(error, 'visitas.delete');
   },
 };
+
+/* ============================================================
+   ENTREVISTAS DE RETIRO
+   ============================================================ */
+const EntrevistasRetiro = {
+  async getAll() {
+    const { data, error } = await sb
+      .from('entrevistas_retiro')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (sbErr(error, 'entrevistas_retiro.getAll')) return [];
+    return data;
+  },
+
+  async getByTrabajador(trabajadorId) {
+    const { data, error } = await sb
+      .from('entrevistas_retiro')
+      .select('*')
+      .eq('trabajador_id', trabajadorId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (sbErr(error, 'entrevistas_retiro.getByTrabajador')) return null;
+    return data || null;
+  },
+
+  async insert(row) {
+    const { data, error } = await sb
+      .from('entrevistas_retiro')
+      .insert([row])
+      .select()
+      .single();
+    if (sbErr(error, 'entrevistas_retiro.insert')) return null;
+    return data;
+  },
+
+  async update(id, row) {
+    const { data, error } = await sb
+      .from('entrevistas_retiro')
+      .update(row)
+      .eq('id', id)
+      .select()
+      .single();
+    if (sbErr(error, 'entrevistas_retiro.update')) return null;
+    return data;
+  },
+
+  async marcarEnviada(id) {
+    return this.update(id, { fecha_envio: new Date().toISOString() });
+  },
+
+  async marcarRevisada(id, revisada = true) {
+    return this.update(id, { revisada_gh: revisada });
+  },
+
+  async delete(id) {
+    const { error } = await sb
+      .from('entrevistas_retiro')
+      .delete()
+      .eq('id', id);
+    return !sbErr(error, 'entrevistas_retiro.delete');
+  },
+};

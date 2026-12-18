@@ -808,6 +808,10 @@
         <span class="nav-icon">📊</span> Evaluación
         <span class="nav-badge warning" id="evalBadge" style="display:none">0</span>
       </div>
+      <div class="nav-item" data-page="entrevista-retiro">
+        <span class="nav-icon">🚪</span> Entrevistas Retiro
+        <span class="nav-badge warning" id="retiroBadge" style="display:none">0</span>
+      </div>
     </div>
 
     <div class="nav-section">
@@ -1460,6 +1464,53 @@
       <!-- Renderizado dinámico por renderContratacion() en contratacion-app.js -->
     </div>
 
+    <!-- ===== ENTREVISTAS DE RETIRO ===== -->
+    <div class="page" id="page-entrevista-retiro">
+      <div class="page-header">
+        <div class="page-title">🚪 <span>Entrevistas de Retiro</span></div>
+        <div class="page-subtitle">Envío por WhatsApp al inactivar trabajadores y seguimiento confidencial</div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="exportarEntrevistasRetiro()">📥 Exportar Excel/CSV</button>
+          <button class="btn btn-primary" onclick="abrirModalEnviarRetiro()">➕ Nueva entrevista</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="retiroStats" style="margin-bottom:18px"></div>
+
+      <div class="card">
+        <div class="card-header" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+          <input type="text" id="retiroSearch" placeholder="🔍 Buscar por nombre, cédula o cargo..." style="max-width:300px" oninput="renderTablaRetiro()">
+          <select id="retiroFiltroEstado" style="max-width:210px" onchange="renderTablaRetiro()">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">⏳ Pendiente</option>
+            <option value="respondida">✅ Respondida</option>
+            <option value="no_autorizada">🚫 No autorizada</option>
+            <option value="alerta">🚨 Alerta convivencia</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trabajador</th>
+                <th>Empresa / Sede</th>
+                <th>Último día / Tiempo</th>
+                <th>Motivo principal</th>
+                <th>Calificación</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaRetiro"></tbody>
+          </table>
+          <div id="emptyRetiro" class="empty-state" style="display:none">
+            <div style="font-size:32px;margin-bottom:8px">🚪</div>
+            <div>No hay entrevistas de retiro registradas todavía.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== ALERTAS ===== -->
     <div class="page" id="page-alertas">
       <div class="page-header">
@@ -1918,6 +1969,98 @@
 </div><!-- /app-shell -->
 
 <!-- ===== MODALS ===== -->
+<!-- Modal Enviar Entrevista de Retiro -->
+<div class="modal-overlay" id="modalEnviarRetiro">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🚪 Enviar Entrevista de Retiro</div>
+      <button class="modal-close" onclick="closeModal('modalEnviarRetiro')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="erTrabajadorId">
+      <div style="background:rgba(58,130,200,0.12);border:1px solid rgba(58,130,200,0.3);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:14px">
+        Estos datos se cargan automáticamente en la <strong>Sección 2</strong> de la encuesta para que el trabajador no tenga que digitarlos.
+      </div>
+      <div class="form-grid">
+        <div class="form-group full" id="erSelectorWrap" style="display:none">
+          <label>Seleccionar trabajador</label>
+          <select id="erTrabajadorSelect" onchange="cargarTrabajadorEnRetiro(this.value)"></select>
+        </div>
+        <div class="form-group"><label>Nombre completo *</label><input type="text" id="erNombre"></div>
+        <div class="form-group"><label>Cédula *</label><input type="text" id="erCedula"></div>
+        <div class="form-group"><label>Empresa *</label>
+          <select id="erEmpresa">
+            <option value="Tiendas y Marcas del Eje Cafetero (TYM)">Tiendas y Marcas del Eje Cafetero (TYM)</option>
+            <option value="TAT Distribuciones del Eje Cafetero">TAT Distribuciones del Eje Cafetero</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Sede *</label>
+          <select id="erSede">
+            <option value="Risaralda">Risaralda</option>
+            <option value="Caldas">Caldas</option>
+            <option value="Quindío">Quindío</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Cargo *</label><input type="text" id="erCargo"></div>
+        <div class="form-group"><label>Área o proceso</label>
+          <select id="erArea">
+            <option value="">(Que lo seleccione el trabajador)</option>
+            <option value="Comercial">Comercial</option>
+            <option value="Logística y bodega">Logística y bodega</option>
+            <option value="Distribución y entregas">Distribución y entregas</option>
+            <option value="Inventarios">Inventarios</option>
+            <option value="Administrativa y contable">Administrativa y contable</option>
+            <option value="Gestión Humana">Gestión Humana</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Jefe inmediato</label><input type="text" id="erJefe"></div>
+        <div class="form-group"><label>Teléfono WhatsApp</label><input type="tel" id="erTelefono" placeholder="300 000 0000"></div>
+        <div class="form-group"><label>Fecha de ingreso</label><input type="date" id="erFechaIngreso"></div>
+        <div class="form-group"><label>Último día laborado *</label><input type="date" id="erUltimoDia"></div>
+        <div class="form-group"><label>Tipo de contrato</label>
+          <select id="erTipoContrato">
+            <option value="">(Que lo seleccione el trabajador)</option>
+            <option value="Término indefinido">Término indefinido</option>
+            <option value="Término fijo">Término fijo</option>
+            <option value="Obra o labor">Obra o labor</option>
+            <option value="Aprendizaje">Aprendizaje</option>
+          </select>
+        </div>
+        <div class="form-group"><label>¿Cómo se da su retiro?</label>
+          <select id="erFormaRetiro">
+            <option value="">(Que lo seleccione el trabajador)</option>
+            <option value="Renuncia voluntaria">Renuncia voluntaria</option>
+            <option value="Terminación por decisión de la empresa">Terminación por decisión de la empresa</option>
+            <option value="Vencimiento del contrato">Vencimiento del contrato</option>
+            <option value="Mutuo acuerdo">Mutuo acuerdo</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-secondary" onclick="closeModal('modalEnviarRetiro')">Cerrar</button>
+      <button class="btn btn-secondary" onclick="generarYCopiarRetiro()">🔗 Solo copiar link</button>
+      <button class="btn btn-primary" style="background:#25d366;border-color:#25d366;color:#fff" onclick="generarYEnviarWhatsAppRetiro()">💬 Enviar por WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle Entrevista de Retiro -->
+<div class="modal-overlay" id="modalDetalleRetiro">
+  <div class="modal" style="max-width:740px">
+    <div class="modal-header">
+      <div class="modal-title" id="modalDetalleRetiroTitle">🚪 Detalle Entrevista de Retiro</div>
+      <button class="modal-close" onclick="closeModal('modalDetalleRetiro')">✕</button>
+    </div>
+    <div class="modal-body" id="modalDetalleRetiroBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalDetalleRetiro')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Trabajador -->
 <div class="modal-overlay" id="modalTrabajador">
   <div class="modal">

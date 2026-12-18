@@ -113,6 +113,7 @@ function navigate(pageId) {
     prendas: renderDotacionPrendas,
     solicitudes: renderSolicitudes,
     contratacion: () => { if (typeof renderContratacion === 'function') renderContratacion(); },
+    'entrevista-retiro': renderEntrevistasRetiro,
   };
   if (renders[pageId]) renders[pageId]();
   if (window.innerWidth <= 768) closeSidebar();
@@ -227,6 +228,7 @@ async function renderDashboard() {
 
     const alertCount = alertas.filter(a => a.days !== null && a.days <= 30).length;
     updateAlertBadge(alertCount);
+    EntrevistasRetiro.getAll().then(actualizarBadgeRetiro);
 
     const activos = trabajadores.filter(t => t.estado === 'activo').length;
     const ciudades = [...new Set(trabajadores.map(t => t.ciudad).filter(Boolean))].length;
@@ -379,6 +381,7 @@ function _renderTrabajadoresFiltered(trabajadores) {
       <td>${t.jefe || '<span style="color:var(--text-muted)">—</span>'}</td>
       <td><span class="badge ${estadoMap[t.estado] || 'badge-neutral'}">${t.estado || 'activo'}</span></td>
       <td><div class="td-actions">
+        ${t.estado === 'inactivo' ? `<button class="btn btn-secondary btn-sm btn-icon" title="Enviar entrevista de retiro" onclick="abrirModalEnviarRetiroPorId('${t.id}')">🚪</button>` : ''}
         <button class="btn btn-secondary btn-sm btn-icon" title="Editar"   onclick="editarTrabajador('${t.id}')">✏️</button>
         <button class="btn btn-danger btn-sm btn-icon"   title="Eliminar" onclick="eliminarTrabajador('${t.id}')">🗑️</button>
       </div></td>
@@ -389,6 +392,8 @@ async function guardarTrabajador() {
   const id = document.getElementById('tId').value;
   const nombre = document.getElementById('tNombre').value.trim();
   const cedula = document.getElementById('tCedula').value.trim();
+  const prevEstado = id ? ((Cache.trabajadores || []).find(x => x.id === id)?.estado || 'activo') : 'activo';
+  const nuevoEstado = document.getElementById('tEstado').value;
   if (!nombre) return toast('El nombre es obligatorio', 'error');
 
   const row = {
@@ -417,6 +422,10 @@ async function guardarTrabajador() {
   resetTrabajadorForm();
   await renderTrabajadores();
   toast(id ? 'Trabajador actualizado ✅' : 'Trabajador registrado ✅');
+
+  if (nuevoEstado === 'inactivo' && prevEstado !== 'inactivo') {
+    abrirModalEnviarRetiro(result);
+  }
 }
 
 function editarTrabajador(id) {
@@ -5994,4 +6003,432 @@ function exportarVisitas() {
   XLSX.utils.book_append_sheet(wb, ws, 'Visitas');
   XLSX.writeFile(wb, 'visitas_' + today() + '.xlsx');
   toast('Exportado correctamente', 'success');
+}
+
+
+// ═══════════════════════════════════════════
+// ENTREVISTAS DE RETIRO
+// ═══════════════════════════════════════════
+const RETIRO_LIKERT_LABELS = {
+  salario: '1. Salario frente a las funciones del cargo',
+  beneficios: '2. Beneficios (tarjeta de alimentación, auxilios, otros)',
+  pago_oportuno: '3. Pago oportuno de nómina y prestaciones',
+  induccion: '4. Inducción al ingresar',
+  capacitacion: '5. Capacitación y entrenamiento',
+  claridad_funciones: '6. Claridad de las funciones del cargo',
+  carga_trabajo: '7. Carga de trabajo',
+  horarios_turnos: '8. Horarios y turnos',
+  herramientas_dot: '9. Herramientas, equipos y dotación',
+  sst: '10. Seguridad y salud en el trabajo',
+  liderazgo_jefe: '11. Trato y liderazgo del jefe inmediato',
+  companeros: '12. Relación con los compañeros',
+  comunicacion: '13. Comunicación interna',
+  reconocimiento: '14. Reconocimiento por el trabajo realizado',
+  crecimiento: '15. Oportunidades de crecimiento',
+  atencion_gh: '16. Atención de Gestión Humana',
+};
+
+let _retirosCache = [];
+
+function _retiroBaseUrl() {
+  return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'https://ghprotym.vercel.app'
+    : window.location.origin;
+}
+
+function _inferirSedePorCiudad(ciudad) {
+  const c = (ciudad || '').toLowerCase();
+  if (c.includes('armenia') || c.includes('quind') || c.includes('calarc') || c.includes('montenegro') || c.includes('quimbaya')) return 'Quindío';
+  if (c.includes('manizales') || c.includes('caldas') || c.includes('chinchin') || c.includes('villamar')) return 'Caldas';
+  return 'Risaralda';
+}
+
+function _inferirEmpresa(t) {
+  return (t?.empresa || '').toUpperCase().includes('TAT')
+    ? 'TAT Distribuciones del Eje Cafetero'
+    : 'Tiendas y Marcas del Eje Cafetero (TYM)';
+}
+
+function _calcularTiempoLaborado(inicio, fin) {
+  if (!inicio || !fin) return '—';
+  const d1 = new Date(String(inicio).split('T')[0] + 'T00:00:00');
+  const d2 = new Date(String(fin).split('T')[0] + 'T00:00:00');
+  const diffDays = Math.round((d2 - d1) / 86400000);
+  if (isNaN(diffDays) || diffDays < 0) return '—';
+  const meses = Math.floor(diffDays / 30);
+  const dias = diffDays % 30;
+  if (meses >= 12) {
+    const anios = Math.floor(meses / 12);
+    const mRest = meses % 12;
+    return `${anios} año${anios > 1 ? 's' : ''}${mRest ? ` ${mRest} mes${mRest > 1 ? 'es' : ''}` : ''} (${diffDays} d)`;
+  }
+  if (meses > 0) return `${meses} mes${meses > 1 ? 'es' : ''} ${dias} d`;
+  return `${diffDays} días`;
+}
+
+async function abrirModalEnviarRetiroPorId(trabajadorId) {
+  if (!Cache.trabajadores) Cache.trabajadores = await Trabajadores.getAll();
+  const t = (Cache.trabajadores || []).find(x => x.id === trabajadorId);
+  abrirModalEnviarRetiro(t || null);
+}
+
+async function abrirModalEnviarRetiro(trabajador = null) {
+  const wrap = document.getElementById('erSelectorWrap');
+  const sel = document.getElementById('erTrabajadorSelect');
+
+  if (!trabajador) {
+    if (!Cache.trabajadores) Cache.trabajadores = await Trabajadores.getAll();
+    const lista = [...(Cache.trabajadores || [])].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+    sel.innerHTML = `<option value="">-- Seleccionar trabajador --</option>` +
+      lista.map(t => `<option value="${t.id}">${t.nombre} (${t.estado || 'activo'})</option>`).join('');
+    wrap.style.display = '';
+    _llenarFormRetiro(null);
+  } else {
+    wrap.style.display = 'none';
+    _llenarFormRetiro(trabajador);
+  }
+  openModal('modalEnviarRetiro');
+}
+
+function cargarTrabajadorEnRetiro(id) {
+  const t = (Cache.trabajadores || []).find(x => x.id === id) || null;
+  _llenarFormRetiro(t);
+}
+
+function _llenarFormRetiro(t) {
+  document.getElementById('erTrabajadorId').value = t?.id || '';
+  document.getElementById('erNombre').value = t?.nombre || '';
+  document.getElementById('erCedula').value = t?.cedula || '';
+  document.getElementById('erEmpresa').value = _inferirEmpresa(t);
+  document.getElementById('erSede').value = _inferirSedePorCiudad(t?.ciudad);
+  document.getElementById('erCargo').value = t?.cargo || '';
+  document.getElementById('erArea').value = '';
+  document.getElementById('erJefe').value = t?.jefe || '';
+  document.getElementById('erTelefono').value = t?.telefono || '';
+  document.getElementById('erFechaIngreso').value = t?.fecha_ingreso ? String(t.fecha_ingreso).split('T')[0] : '';
+  document.getElementById('erUltimoDia').value = today();
+  document.getElementById('erTipoContrato').value = '';
+  document.getElementById('erFormaRetiro').value = '';
+}
+
+async function _crearOActualizarRegistroRetiro() {
+  const nombre = document.getElementById('erNombre').value.trim();
+  const cedula = document.getElementById('erCedula').value.trim();
+  const cargo = document.getElementById('erCargo').value.trim();
+  const ultimoDia = document.getElementById('erUltimoDia').value;
+  if (!nombre || !cedula || !cargo || !ultimoDia) {
+    toast('Completa nombre, cédula, cargo y último día laborado', 'error');
+    return null;
+  }
+
+  const trabajadorId = document.getElementById('erTrabajadorId').value || null;
+  const telefono = document.getElementById('erTelefono').value.trim();
+
+  const existente = trabajadorId ? await EntrevistasRetiro.getByTrabajador(trabajadorId) : null;
+  const payload = {
+    trabajador_id: trabajadorId,
+    telefono: telefono || null,
+    empresa: document.getElementById('erEmpresa').value,
+    nombre_completo: nombre,
+    cedula,
+    cargo,
+    area: document.getElementById('erArea').value || null,
+    sede: document.getElementById('erSede').value,
+    jefe_inmediato: document.getElementById('erJefe').value.trim() || null,
+    fecha_ingreso: document.getElementById('erFechaIngreso').value || null,
+    ultimo_dia_laborado: ultimoDia,
+    tipo_contrato: document.getElementById('erTipoContrato').value || null,
+    forma_retiro: document.getElementById('erFormaRetiro').value || null,
+    fecha_envio: new Date().toISOString(),
+  };
+
+  showLoading(true);
+  const res = (existente && existente.estado === 'pendiente')
+    ? await EntrevistasRetiro.update(existente.id, payload)
+    : await EntrevistasRetiro.insert(payload);
+  showLoading(false);
+
+  if (!res) return null;
+  if (document.getElementById('page-entrevista-retiro')?.classList.contains('active')) {
+    renderEntrevistasRetiro();
+  }
+  return res;
+}
+
+async function generarYCopiarRetiro() {
+  const reg = await _crearOActualizarRegistroRetiro();
+  if (!reg) return;
+  const link = `${_retiroBaseUrl()}/entrevista-retiro.html?t=${reg.token}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    toast('Link de entrevista copiado ✅');
+  } catch (e) {
+    prompt('Copia este link para enviarlo al trabajador:', link);
+  }
+}
+
+async function generarYEnviarWhatsAppRetiro() {
+  const reg = await _crearOActualizarRegistroRetiro();
+  if (!reg) return;
+
+  let tel = reg.telefono || '';
+  if (!tel) {
+    tel = prompt(`Ingresa el número de WhatsApp de ${reg.nombre_completo.split(' ')[0]}:`);
+    if (!tel || !tel.trim()) return;
+    tel = tel.trim();
+    await EntrevistasRetiro.update(reg.id, { telefono: tel });
+  }
+
+  const telLimpio = tel.replace(/\D/g, '');
+  const telFinal = telLimpio.startsWith('57') ? telLimpio : '57' + telLimpio;
+  const primerNombre = reg.nombre_completo.split(' ')[0];
+  const link = `${_retiroBaseUrl()}/entrevista-retiro.html?t=${reg.token}`;
+
+  const msg = encodeURIComponent(
+    `Hola ${primerNombre}, gracias por el tiempo que trabajaste con nosotros.\n\n` +
+    `Queremos conocer tu opinión confidencial sobre tu experiencia en la empresa para seguir mejorando. ` +
+    `Responder te tomará unos 10 minutos y no afecta tu liquidación ni certificado laboral:\n\n` +
+    `${link}\n\n` +
+    `Gestión Humana — Tiendas y Marcas / TAT Distribuciones`
+  );
+  window.open(`https://wa.me/${telFinal}?text=${msg}`, '_blank');
+  closeModal('modalEnviarRetiro');
+  toast('Entrevista lista y enviada a WhatsApp ✅');
+}
+
+async function renderEntrevistasRetiro() {
+  showLoading(true);
+  _retirosCache = await EntrevistasRetiro.getAll();
+  showLoading(false);
+
+  const total = _retirosCache.length;
+  const respondidas = _retirosCache.filter(r => r.estado === 'respondida').length;
+  const pendientes = _retirosCache.filter(r => r.estado === 'pendiente').length;
+  const alertas = _retirosCache.filter(r => r.alerta_convivencia && !r.revisada_gh).length;
+  const conCalif = _retirosCache.filter(r => r.calificacion_general);
+  const prom = conCalif.length
+    ? (conCalif.reduce((s, r) => s + Number(r.calificacion_general), 0) / conCalif.length).toFixed(1)
+    : '—';
+
+  const statsEl = document.getElementById('retiroStats');
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total enviadas</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--success)">${respondidas}</div><div class="stat-label">Respondidas</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:var(--warning)">${pendientes}</div><div class="stat-label">Pendientes</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:#f5b942">${prom === '—' ? '—' : prom + ' ★'}</div><div class="stat-label">Calificación prom.</div></div>
+      ${alertas ? `<div class="stat-card" style="border-color:var(--danger)"><div class="stat-value" style="color:var(--danger)">${alertas}</div><div class="stat-label">🚨 Alertas convivencia</div></div>` : ''}
+    `;
+  }
+  actualizarBadgeRetiro(_retirosCache);
+  renderTablaRetiro();
+}
+
+function actualizarBadgeRetiro(lista) {
+  const badge = document.getElementById('retiroBadge');
+  if (!badge) return;
+  const sinRevisar = (lista || []).filter(r => (r.estado === 'respondida' && !r.revisada_gh) || (r.alerta_convivencia && !r.revisada_gh)).length;
+  badge.textContent = sinRevisar;
+  badge.style.display = sinRevisar > 0 ? '' : 'none';
+}
+
+function renderTablaRetiro() {
+  const q = (document.getElementById('retiroSearch')?.value || '').toLowerCase().trim();
+  const est = document.getElementById('retiroFiltroEstado')?.value || '';
+
+  const filtered = _retirosCache.filter(r => {
+    const matchQ = !q || (r.nombre_completo || '').toLowerCase().includes(q) || (r.cedula || '').includes(q) || (r.cargo || '').toLowerCase().includes(q);
+    const matchE = !est || (est === 'alerta' ? r.alerta_convivencia : r.estado === est);
+    return matchQ && matchE;
+  });
+
+  const tbody = document.getElementById('tablaRetiro');
+  const empty = document.getElementById('emptyRetiro');
+  if (!tbody) return;
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    if (empty) empty.style.display = '';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  const badgeEstado = {
+    pendiente: '<span class="badge badge-warning">⏳ Pendiente</span>',
+    respondida: '<span class="badge badge-success">✅ Respondida</span>',
+    no_autorizada: '<span class="badge badge-neutral">🚫 No autorizó</span>',
+  };
+
+  tbody.innerHTML = filtered.map(r => {
+    const tiempo = _calcularTiempoLaborado(r.fecha_ingreso, r.ultimo_dia_laborado);
+    const alertaHtml = r.alerta_convivencia
+      ? `<span class="badge badge-danger" style="margin-left:4px">🚨 Convivencia</span>`
+      : '';
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:600">${r.nombre_completo || '—'}</div>
+          <div style="font-size:11px;color:var(--text-muted)">CC ${r.cedula || '—'} · ${r.cargo || '—'}</div>
+        </td>
+        <td>
+          <div style="font-size:12px">${(r.empresa || '').includes('TAT') ? 'TAT Distribuciones' : 'TYM'}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${r.sede || '—'}${r.area ? ' · ' + r.area : ''}</div>
+        </td>
+        <td>
+          <div style="font-size:12px">${r.ultimo_dia_laborado ? fmtDate(r.ultimo_dia_laborado) : '—'}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${tiempo}</div>
+        </td>
+        <td style="max-width:190px;font-size:12px">${r.motivo_principal || '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td>${r.calificacion_general ? `<strong style="color:#f5b942">${r.calificacion_general} ★</strong>` : '—'}</td>
+        <td>${badgeEstado[r.estado] || r.estado}${alertaHtml}</td>
+        <td><div class="td-actions">
+          ${r.estado === 'pendiente'
+            ? `<button class="btn btn-secondary btn-sm btn-icon" title="Reenviar WhatsApp" onclick="reenviarWhatsAppRetiro('${r.id}')">💬</button>
+               <button class="btn btn-secondary btn-sm btn-icon" title="Copiar link" onclick="copiarLinkRetiro('${r.token}')">🔗</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="verDetalleRetiro('${r.id}')">👁️ Ver</button>`}
+          <button class="btn btn-danger btn-sm btn-icon" title="Eliminar" onclick="eliminarEntrevistaRetiro('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+  }).join('');
+}
+
+function copiarLinkRetiro(token) {
+  const link = `${_retiroBaseUrl()}/entrevista-retiro.html?t=${token}`;
+  navigator.clipboard.writeText(link).then(
+    () => toast('Link copiado ✅'),
+    () => prompt('Copia este link:', link)
+  );
+}
+
+function reenviarWhatsAppRetiro(id) {
+  const r = _retirosCache.find(x => x.id === id);
+  if (!r) return;
+  let tel = r.telefono || '';
+  if (!tel) {
+    tel = prompt(`Ingresa el WhatsApp de ${r.nombre_completo.split(' ')[0]}:`);
+    if (!tel || !tel.trim()) return;
+    tel = tel.trim();
+    EntrevistasRetiro.update(r.id, { telefono: tel });
+  }
+  const telLimpio = tel.replace(/\D/g, '');
+  const telFinal = telLimpio.startsWith('57') ? telLimpio : '57' + telLimpio;
+  const link = `${_retiroBaseUrl()}/entrevista-retiro.html?t=${r.token}`;
+  const msg = encodeURIComponent(
+    `Hola ${r.nombre_completo.split(' ')[0]}, te compartimos nuevamente el enlace confidencial de tu entrevista de retiro:\n\n${link}\n\nGestión Humana — TYM / TAT Distribuciones`
+  );
+  window.open(`https://wa.me/${telFinal}?text=${msg}`, '_blank');
+}
+
+async function verDetalleRetiro(id) {
+  const r = _retirosCache.find(x => x.id === id);
+  if (!r) return;
+  if (!r.revisada_gh) {
+    await EntrevistasRetiro.marcarRevisada(r.id, true);
+    r.revisada_gh = true;
+    actualizarBadgeRetiro(_retirosCache);
+  }
+
+  document.getElementById('modalDetalleRetiroTitle').textContent = `🚪 ${r.nombre_completo}`;
+  const exp = r.experiencia || {};
+  const likertHtml = Object.entries(RETIRO_LIKERT_LABELS).map(([k, lbl]) => `
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12.5px">
+      <span>${lbl}</span>
+      <strong>${exp[k] || '—'}</strong>
+    </div>`).join('');
+
+  document.getElementById('modalDetalleRetiroBody').innerHTML = `
+    ${r.alerta_convivencia ? `
+      <div style="background:rgba(224,85,85,0.16);border:1px solid var(--danger);border-radius:10px;padding:12px;margin-bottom:14px">
+        <strong>🚨 ALERTA — Conflicto / Maltrato / Acoso reportado</strong><br>
+        <span style="font-size:12.5px">Escalar el mismo día al Comité de Convivencia Laboral o SST. Teléfono confidencial: <strong>${r.celular_contacto_confidencial || 'No dejó número'}</strong></span>
+      </div>` : ''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;font-size:12.5px">
+      <div><strong>Cédula:</strong> ${r.cedula || '—'}</div>
+      <div><strong>Empresa:</strong> ${r.empresa || '—'}</div>
+      <div><strong>Cargo:</strong> ${r.cargo || '—'}</div>
+      <div><strong>Área:</strong> ${r.area || '—'}</div>
+      <div><strong>Sede:</strong> ${r.sede || '—'}</div>
+      <div><strong>Jefe:</strong> ${r.jefe_inmediato || '—'}</div>
+      <div><strong>Ingreso:</strong> ${r.fecha_ingreso ? fmtDate(r.fecha_ingreso) : '—'}</div>
+      <div><strong>Último día:</strong> ${r.ultimo_dia_laborado ? fmtDate(r.ultimo_dia_laborado) : '—'}</div>
+      <div><strong>Tiempo laborado:</strong> ${_calcularTiempoLaborado(r.fecha_ingreso, r.ultimo_dia_laborado)}</div>
+      <div><strong>Contrato:</strong> ${r.tipo_contrato || '—'}</div>
+      <div><strong>Forma retiro:</strong> ${r.forma_retiro || '—'}</div>
+      <div><strong>Calificación:</strong> ${r.calificacion_general ? r.calificacion_general + ' / 5 ★' : '—'}</div>
+    </div>
+    <hr style="border-color:rgba(255,255,255,0.08);margin:12px 0">
+    <div style="font-size:13px;display:grid;gap:8px;margin-bottom:14px">
+      <div><strong>Motivo principal:</strong> ${r.motivo_principal || '—'}${r.motivo_principal_otro ? ' (' + r.motivo_principal_otro + ')' : ''}</div>
+      <div><strong>Razón en sus palabras:</strong> ${r.razon_palabras || '—'}</div>
+      <div><strong>¿Qué pudo haber hecho la empresa?:</strong> ${r.que_hubiera_hecho_quedar || '—'}</div>
+      <div><strong>Lo que más le gustó:</strong> ${r.mas_gusto || '—'}</div>
+      <div><strong>Lo que menos le gustó:</strong> ${r.menos_gusto || '—'}</div>
+      <div><strong>¿Funciones correspondieron?:</strong> ${r.funciones_correspondieron || '—'}</div>
+      <div><strong>¿Qué mejorar del jefe?:</strong> ${r.mejorar_jefe || '—'}</div>
+      <div><strong>¿Qué cambiaría del área/cargo?:</strong> ${r.cambiaria_area_cargo || '—'}</div>
+      <div><strong>¿Ofrece el nuevo empleo?:</strong> ${r.ofrece_nuevo_empleo || '—'}</div>
+      <div><strong>¿Recomendaría la empresa?:</strong> ${r.recomendaria_empresa || '—'} · <strong>¿Volvería?:</strong> ${r.volveria_trabajar || '—'}</div>
+      <div><strong>Comentarios finales:</strong> ${r.agregar_algo_mas || '—'}</div>
+    </div>
+    <div style="font-weight:700;font-size:13px;margin-bottom:6px">Calificación de aspectos (Sección 4)</div>
+    <div>${likertHtml}</div>
+  `;
+  openModal('modalDetalleRetiro');
+}
+
+async function eliminarEntrevistaRetiro(id) {
+  if (!confirm('¿Eliminar esta entrevista de retiro?')) return;
+  showLoading(true);
+  const ok = await EntrevistasRetiro.delete(id);
+  showLoading(false);
+  if (!ok) return;
+  toast('Entrevista eliminada', 'warning');
+  renderEntrevistasRetiro();
+}
+
+function exportarEntrevistasRetiro() {
+  if (!_retirosCache.length) return toast('No hay entrevistas para exportar', 'warning');
+  const rows = _retirosCache.map(r => {
+    const exp = r.experiencia || {};
+    const base = {
+      Estado: r.estado,
+      Empresa: r.empresa || '',
+      Nombre: r.nombre_completo || '',
+      Cedula: r.cedula || '',
+      Cargo: r.cargo || '',
+      Area: r.area || '',
+      Sede: r.sede || '',
+      Jefe_Inmediato: r.jefe_inmediato || '',
+      Fecha_Ingreso: r.fecha_ingreso || '',
+      Ultimo_Dia: r.ultimo_dia_laborado || '',
+      Tiempo_Laborado: _calcularTiempoLaborado(r.fecha_ingreso, r.ultimo_dia_laborado),
+      Tipo_Contrato: r.tipo_contrato || '',
+      Forma_Retiro: r.forma_retiro || '',
+      Motivo_Principal: r.motivo_principal || '',
+      Motivo_Otro: r.motivo_principal_otro || '',
+      Razon_Palabras: r.razon_palabras || '',
+      Que_Hubiera_Hecho_Quedar: r.que_hubiera_hecho_quedar || '',
+      Mas_Gusto: r.mas_gusto || '',
+      Menos_Gusto: r.menos_gusto || '',
+      Funciones_Correspondieron: r.funciones_correspondieron || '',
+      Mejorar_Jefe: r.mejorar_jefe || '',
+      Cambiaria_Area_Cargo: r.cambiaria_area_cargo || '',
+      Conflicto_Maltrato_Acoso: r.situacion_conflicto_acoso || '',
+      Celular_Confidencial: r.celular_contacto_confidencial || '',
+      Ofrece_Nuevo_Empleo: r.ofrece_nuevo_empleo || '',
+      Recomendaria: r.recomendaria_empresa || '',
+      Volveria: r.volveria_trabajar || '',
+      Calificacion_General: r.calificacion_general || '',
+      Comentarios_Finales: r.agregar_algo_mas || '',
+    };
+    Object.entries(RETIRO_LIKERT_LABELS).forEach(([k, lbl]) => {
+      base[lbl] = exp[k] || '';
+    });
+    return base;
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'EntrevistasRetiro');
+  XLSX.writeFile(wb, 'entrevistas_retiro_' + today() + '.xlsx');
+  toast('Excel exportado correctamente ✅');
 }

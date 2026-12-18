@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta de retiro – Tiendas y Marcas / TAT Distribuciones</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #080d14;
+      --bg2:      #0e1626;
+      --card:     rgba(255,255,255,0.045);
+      --border:   rgba(255,255,255,0.10);
+      --accent:   #3a82c8;
+      --accent2:  #c87c3a;
+      --success:  #3aaa80;
+      --danger:   #e05555;
+      --warning:  #e6a817;
+      --tp:       #e8f0fa;
+      --ts:       #9ab2d0;
+      --tm:       #5c7494;
+      --radius:   16px;
+      --rsm:      10px;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--tp);
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+      line-height: 1.5;
+    }
+    .orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb  { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.14; }
+    .o1 { width: 420px; height: 420px; background: var(--accent); top: -160px; left: -140px; }
+    .o2 { width: 340px; height: 340px; background: var(--accent2); bottom: -120px; right: -120px; }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(58,130,200,0.14);
+      border: 1px solid rgba(58,130,200,0.32);
+      color: #8cc4ff;
+      font-size: 12px; font-weight: 600;
+      padding: 5px 12px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 20px; font-weight: 700; color: var(--tp);
+    }
+    .header .subtitle {
+      font-size: 13px; color: var(--ts); margin-top: 4px;
+    }
+
+    /* Progress */
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--ts); margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width .25s ease;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+    }
+
+    .sec-title {
+      font-size: 16px; font-weight: 700; color: var(--tp);
+      margin-bottom: 6px;
+    }
+    .sec-desc {
+      font-size: 13px; color: var(--ts);
+      margin-bottom: 16px;
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .q-block {
+      margin-bottom: 18px;
+    }
+    .q-label {
+      display: block;
+      font-size: 14px; font-weight: 600; color: var(--tp);
+      margin-bottom: 8px;
+    }
+    .req { color: var(--danger); margin-left: 3px; }
+    .q-hint { font-size: 12px; color: var(--tm); margin-top: -4px; margin-bottom: 8px; }
+
+    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--tp);
+      border-radius: var(--rsm);
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    select option { background: #10192b; color: var(--tp); }
+    textarea { min-height: 84px; resize: vertical; }
+
+    .opt-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .opt-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all .15s;
+      font-size: 14px;
+    }
+    .opt-item:hover { background: rgba(58,130,200,0.10); border-color: rgba(58,130,200,0.4); }
+    .opt-item.selected {
+      background: rgba(58,130,200,0.18);
+      border-color: var(--accent);
+    }
+    .opt-item input { margin-top: 3px; accent-color: var(--accent); }
+
+    .opt-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .opt-row-2 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .opt-chip {
+      justify-content: center; text-align: center; font-weight: 600;
+    }
+
+    /* Summary box for pre-filled Section 2 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+    .sum-item .sum-k { font-size: 11px; color: var(--tm); text-transform: uppercase; letter-spacing: .04em; }
+    .sum-item .sum-v { font-size: 13px; color: var(--tp); font-weight: 600; margin-top: 2px; }
+
+    .edit-toggle-btn {
+      background: transparent; border: 1px dashed var(--border);
+      color: var(--ts); font-size: 12px; padding: 7px 12px;
+      border-radius: 8px; cursor: pointer; margin-bottom: 12px;
+    }
+    .edit-toggle-btn:hover { border-color: var(--accent); color: var(--tp); }
+
+    /* Likert mobile-friendly cards */
+    .likert-row {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--rsm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .likert-row.missing { border-color: var(--danger); }
+    .likert-title {
+      font-size: 13.5px; font-weight: 600; margin-bottom: 9px; color: var(--tp);
+    }
+    .likert-opts {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .likert-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--ts);
+      border-radius: 8px;
+      padding: 8px 3px;
+      font-size: 11px;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .likert-btn span.num {
+      display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; color: var(--tp);
+    }
+    .likert-btn.active {
+      background: rgba(58,130,200,0.28);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Stars */
+    .stars-wrap {
+      display: flex; gap: 10px; justify-content: center; padding: 8px 0;
+    }
+    .star-btn {
+      font-size: 34px; background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.18); transition: transform .12s, color .12s;
+    }
+    .star-btn.active { color: #f5b942; transform: scale(1.08); }
+
+    /* Quick-select chips for open questions */
+    .quick-chips {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px;
+    }
+    .q-chip {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid var(--border);
+      color: var(--ts);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      transition: all .15s;
+    }
+    .q-chip:hover { border-color: rgba(58,130,200,0.5); color: var(--tp); }
+    .q-chip.active {
+      background: rgba(58,130,200,0.24);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Nav buttons */
+    .nav-actions {
+      display: flex; justify-content: space-between; gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: var(--rsm);
+      border: none;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--tp);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2b6cb0);
+      color: #fff;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #2b8a68);
+      color: #fff;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .error-banner {
+      background: rgba(224,85,85,0.15);
+      border: 1px solid rgba(224,85,85,0.45);
+      color: #ffb3b3;
+      padding: 10px 12px;
+      border-radius: var(--rsm);
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .center-state {
+      text-align: center; padding: 32px 16px;
+    }
+    .center-state .big-icon { font-size: 48px; margin-bottom: 12px; }
+    .center-state h2 { font-size: 19px; margin-bottom: 8px; }
+    .center-state p { font-size: 14px; color: var(--ts); }
+  </style>
+</head>
+<body>
+  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div></div>
+
+  <div class="container">
+    <div class="header">
+      <div class="brand-pill">Gestión Humana · Confidencial</div>
+      <h1>Encuesta de retiro</h1>
+      <div class="subtitle">Tiendas y Marcas / TAT Distribuciones · Tiempo estimado: 8 a 10 minutos</div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap" style="display:none">
+      <div class="progress-top">
+        <span id="stepLabel">Sección 1 de 6</span>
+        <span id="stepPct">17%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:17%"></div></div>
+    </div>
+
+    <div class="card" id="mainCard">
+      <div class="center-state">
+        <div class="big-icon">⏳</div>
+        <h2>Cargando encuesta...</h2>
+        <p>Un momento por favor.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+const SUPABASE_URL = 'https://rvosdhqidjqxzcbcdgzl.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2b3NkaHFpZGpxeHpjYmNkZ3psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMzYwMjYsImV4cCI6MjEwMjkxMjAyNn0.CI2G80McLHoINOvAhrFT5t5ft7WX4H-H1BwdfPD--EM';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+const LIKERT_ITEMS = [
+  { key: 'salario',           label: '1. Salario frente a las funciones del cargo' },
+  { key: 'beneficios',        label: '2. Beneficios (tarjeta de alimentación, auxilios, otros)' },
+  { key: 'pago_oportuno',     label: '3. Pago oportuno de nómina y prestaciones' },
+  { key: 'induccion',         label: '4. Inducción al ingresar' },
+  { key: 'capacitacion',      label: '5. Capacitación y entrenamiento' },
+  { key: 'claridad_funciones',label: '6. Claridad de las funciones del cargo' },
+  { key: 'carga_trabajo',     label: '7. Carga de trabajo' },
+  { key: 'horarios_turnos',   label: '8. Horarios y turnos' },
+  { key: 'herramientas_dot',  label: '9. Herramientas, equipos y dotación' },
+  { key: 'sst',               label: '10. Seguridad y salud en el trabajo' },
+  { key: 'liderazgo_jefe',    label: '11. Trato y liderazgo del jefe inmediato' },
+  { key: 'companeros',        label: '12. Relación con los compañeros' },
+  { key: 'comunicacion',      label: '13. Comunicación interna' },
+  { key: 'reconocimiento',    label: '14. Reconocimiento por el trabajo realizado' },
+  { key: 'crecimiento',       label: '15. Oportunidades de crecimiento' },
+  { key: 'atencion_gh',       label: '16. Atención de Gestión Humana' },
+];
+
+const LIKERT_COLS = [
+  { val: 'Muy insatisfecho', short: 'Muy insat.', num: 1 },
+  { val: 'Insatisfecho',     short: 'Insat.',     num: 2 },
+  { val: 'Neutral',          short: 'Neutral',    num: 3 },
+  { val: 'Satisfecho',       short: 'Satisf.',    num: 4 },
+  { val: 'Muy satisfecho',   short: 'Muy sat.',   num: 5 },
+];
+
+const MOTIVOS_RETIRO = [
+  'Mejor oferta salarial o de beneficios',
+  'Oportunidad de crecimiento en otra empresa',
+  'Falta de ascenso o desarrollo aquí',
+  'Relación con el jefe inmediato',
+  'Relación con compañeros o clima laboral',
+  'Carga laboral',
+  'Horario o turnos',
+  'Distancia o transporte',
+  'Condiciones de trabajo o seguridad',
+  'Estudios',
+  'Motivos familiares o personales',
+  'Salud',
+  'Cambio de ciudad',
+  'Emprendimiento',
+  'Decisión de la empresa',
+  'Otro'
+];
+
+const AREAS = [
+  'Comercial',
+  'Logística y bodega',
+  'Distribución y entregas',
+  'Inventarios',
+  'Administrativa y contable',
+  'Gestión Humana',
+  'Otra'
+];
+
+const QUICK_ANSWERS = {
+  razon_palabras: [
+    'Encontré una mejor oferta salarial',
+    'Busco mayor crecimiento profesional',
+    'El horario o turnos no se ajustaban',
+    'Carga laboral alta o estrés',
+    'Inconformidad con el jefe inmediato',
+    'Motivos familiares o personales',
+    'Salud o distancia / transporte',
+    'Decisión de la empresa / fin de contrato'
+  ],
+  que_hubiera_hecho_quedar: [
+    'Mejorar salario o comisiones',
+    'Ajustar horarios o carga laboral',
+    'Oportunidades de ascenso o capacitación',
+    'Mejorar trato y comunicación del jefe',
+    'Mejorar herramientas o dotación',
+    'No, fue una decisión personal o externa'
+  ],
+  mas_gusto: [
+    'Compañerismo y ambiente del equipo',
+    'Pago puntual de nómina',
+    'Aprendizaje y experiencia adquirida',
+    'Beneficios (alimentación, auxilios)',
+    'Estabilidad laboral',
+    'Atención de Gestión Humana'
+  ],
+  menos_gusto: [
+    'Salario frente a las funciones',
+    'Horarios, turnos o poco tiempo libre',
+    'Comunicación o trato del jefe',
+    'Falta de inducción o capacitación',
+    'Carga laboral o desorganización',
+    'Herramientas o condiciones físicas',
+    'Nada en especial / todo bien'
+  ],
+  mejorar_jefe: [
+    'Comunicación más clara y respetuosa',
+    'Escuchar más y dar retroalimentación',
+    'Organización y distribución del trabajo',
+    'Reconocer el esfuerzo y logros',
+    'Mayor acompañamiento en procesos',
+    'Nada, su gestión fue adecuada'
+  ],
+  cambiaria_area_cargo: [
+    'Mejor distribución de funciones y cargas',
+    'Mayor capacitación e inducción inicial',
+    'Mejorar herramientas, equipos o sistemas',
+    'Mejor coordinación entre áreas',
+    'Ajustar metas, rutas o turnos',
+    'Nada, el área funciona bien'
+  ],
+  ofrece_nuevo_empleo: [
+    'Mejor salario o beneficios',
+    'Mejor horario / tiempo familiar',
+    'Plan de carrera y crecimiento',
+    'Mejor ubicación o modalidad',
+    'Aún no tengo nuevo empleo / no aplica'
+  ],
+  agregar_algo_mas: [
+    'Agradezco la oportunidad y aprendizaje',
+    'Fortalecer liderazgo y comunicación',
+    'Revisar salarios y carga laboral',
+    'Sin comentarios adicionales'
+  ]
+};
+
+const quickSelected = {
+  razon_palabras: [],
+  que_hubiera_hecho_quedar: [],
+  mas_gusto: [],
+  menos_gusto: [],
+  mejorar_jefe: [],
+  cambiaria_area_cargo: [],
+  ofrece_nuevo_empleo: [],
+  agregar_algo_mas: []
+};
+const customText = {
+  razon_palabras: '',
+  que_hubiera_hecho_quedar: '',
+  mas_gusto: '',
+  menos_gusto: '',
+  mejorar_jefe: '',
+  cambiaria_area_cargo: '',
+  ofrece_nuevo_empleo: '',
+  agregar_algo_mas: ''
+};
+
+function syncQuickField(field) {
+  const parts = [...(quickSelected[field] || [])];
+  const extra = (customText[field] || '').trim();
+  if (extra) parts.push(extra);
+  form[field] = parts.join(' | ');
+}
+
+function toggleQuickChip(field, idx) {
+  const val = QUICK_ANSWERS[field][idx];
+  const arr = quickSelected[field];
+  const pos = arr.indexOf(val);
+  if (pos >= 0) arr.splice(pos, 1);
+  else arr.push(val);
+  syncQuickField(field);
+  renderStep();
+}
+
+function setCustomText(field, val) {
+  customText[field] = val;
+  syncQuickField(field);
+}
+
+function renderQuickQuestion(numLabel, field) {
+  const opts = QUICK_ANSWERS[field] || [];
+  const sel = quickSelected[field] || [];
+  return `
+    <div class="q-block">
+      <label class="q-label">${numLabel}</label>
+      <div class="q-hint">Toque una o varias opciones rápidas (opcionalmente puede escribir abajo):</div>
+      <div class="quick-chips">
+        ${opts.map((opt, idx) => `
+          <button type="button" class="q-chip ${sel.includes(opt) ? 'active' : ''}" onclick="toggleQuickChip('${field}',${idx})">
+            ${sel.includes(opt) ? '✓ ' : ''}${esc(opt)}
+          </button>
+        `).join('')}
+      </div>
+      <textarea style="min-height:58px" placeholder="Otro comentario adicional (opcional)..." oninput="setCustomText('${field}',this.value)">${esc(customText[field] || '')}</textarea>
+    </div>`;
+}
+
+let record = null;
+let step = 1;
+let editSec2 = false;
+
+const form = {
+  autoriza_datos: null,
+  empresa: '',
+  nombre_completo: '',
+  cedula: '',
+  cargo: '',
+  area: '',
+  sede: '',
+  jefe_inmediato: '',
+  fecha_ingreso: '',
+  ultimo_dia_laborado: '',
+  tipo_contrato: '',
+  forma_retiro: '',
+  motivo_principal: '',
+  motivo_principal_otro: '',
+  razon_palabras: '',
+  que_hubiera_hecho_quedar: '',
+  experiencia: {},
+  mas_gusto: '',
+  menos_gusto: '',
+  funciones_correspondieron: '',
+  mejorar_jefe: '',
+  cambiaria_area_cargo: '',
+  situacion_conflicto_acoso: '',
+  celular_contacto_confidencial: '',
+  ofrece_nuevo_empleo: '',
+  recomendaria_empresa: '',
+  volveria_trabajar: '',
+  calificacion_general: 0,
+  agregar_algo_mas: '',
+};
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const parts = String(d).split('T')[0].split('-');
+  if (parts.length !== 3) return d;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('t');
+  if (!token) {
+    renderMessage('🔗', 'Enlace inválido', 'Por favor abre el enlace exacto que te envió Gestión Humana por WhatsApp.');
+    return;
+  }
+
+  const { data, error } = await sb
+    .from('entrevistas_retiro')
+    .select('*')
+    .eq('token', token)
+    .maybeSingle();
+
+  if (error || !data) {
+    renderMessage('❌', 'Encuesta no encontrada', 'El enlace no es válido o ya no está disponible.');
+    return;
+  }
+
+  record = data;
+  if (record.estado === 'respondida' || record.estado === 'no_autorizada') {
+    renderClosing();
+    return;
+  }
+
+  // Pre-cargar datos arrastrados desde GH PRO
+  form.empresa = record.empresa || '';
+  form.nombre_completo = record.nombre_completo || '';
+  form.cedula = record.cedula || '';
+  form.cargo = record.cargo || '';
+  form.area = record.area || '';
+  form.sede = record.sede || '';
+  form.jefe_inmediato = record.jefe_inmediato || '';
+  form.fecha_ingreso = record.fecha_ingreso ? String(record.fecha_ingreso).split('T')[0] : '';
+  form.ultimo_dia_laborado = record.ultimo_dia_laborado ? String(record.ultimo_dia_laborado).split('T')[0] : '';
+  form.tipo_contrato = record.tipo_contrato || '';
+  form.forma_retiro = record.forma_retiro || '';
+
+  document.getElementById('progressWrap').style.display = 'block';
+  renderStep();
+}
+
+function renderMessage(icon, title, text) {
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('mainCard').innerHTML = `
+    <div class="center-state">
+      <div class="big-icon">${icon}</div>
+      <h2>${esc(title)}</h2>
+      <p>${esc(text)}</p>
+    </div>`;
+}
+
+function renderClosing() {
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('mainCard').innerHTML = `
+    <div class="center-state">
+      <div class="big-icon">✅</div>
+      <h2>¡Encuesta enviada!</h2>
+      <p>Gracias por sus respuestas y por su trabajo con nosotros. Le deseamos muchos éxitos en esta nueva etapa.</p>
+    </div>`;
+}
+
+function updateProgress() {
+  const pct = Math.round((step / 6) * 100);
+  document.getElementById('stepLabel').textContent = `Sección ${step} de 6`;
+  document.getElementById('stepPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+}
+
+function showError(msg) {
+  const el = document.getElementById('errBanner');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+  if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderStep() {
+  updateProgress();
+  const card = document.getElementById('mainCard');
+
+  if (step === 1) {
+    card.innerHTML = `
+      <div class="sec-title">Sección 1. Autorización</div>
+      <div class="sec-desc">
+        Gracias por el tiempo que trabajó con nosotros. Queremos conocer su opinión sincera sobre su experiencia en la empresa para mejorar como lugar de trabajo. Sus respuestas son confidenciales, solo las conoce Gestión Humana y no afectan su liquidación, paz y salvo ni certificado laboral. Responder le tomará unos 10 minutos.
+      </div>
+      <div class="error-banner" id="errBanner"></div>
+      <div class="q-block">
+        <label class="q-label">1. Autorizo a la empresa a tratar la información de esta encuesta con fines estadísticos y de mejoramiento interno, de forma confidencial, conforme a la Ley 1581 de 2012. <span class="req">*</span></label>
+        <div class="opt-row-2">
+          <label class="opt-item opt-chip ${form.autoriza_datos === true ? 'selected' : ''}" onclick="setAuth(true)">
+            <input type="radio" name="auth" ${form.autoriza_datos === true ? 'checked' : ''} style="display:none"> Sí, autorizo
+          </label>
+          <label class="opt-item opt-chip ${form.autoriza_datos === false ? 'selected' : ''}" onclick="setAuth(false)">
+            <input type="radio" name="auth" ${form.autoriza_datos === false ? 'checked' : ''} style="display:none"> No autorizo
+          </label>
+        </div>
+      </div>
+      <div class="nav-actions">
+        ${form.autoriza_datos === false
+          ? `<button class="btn btn-success" onclick="submitNoAutoriza()">Enviar respuesta</button>`
+          : `<button class="btn btn-primary" onclick="nextFrom1()">Siguiente →</button>`}
+      </div>`;
+    return;
+  }
+
+  if (step === 2) {
+    const missingAny = !form.empresa || !form.nombre_completo || !form.cedula || !form.cargo || !form.area || !form.sede || !form.fecha_ingreso || !form.ultimo_dia_laborado || !form.tipo_contrato || !form.forma_retiro;
+    const showFields = editSec2 || missingAny;
+
+    card.innerHTML = `
+      <div class="sec-title">Sección 2. Datos del retiro</div>
+      <div class="sec-desc">
+        Ya cargamos sus datos desde Gestión Humana para ahorrarle tiempo. Por favor verifique que estén correctos${missingAny ? ' y complete los campos faltantes' : ''}.
+      </div>
+      <div class="error-banner" id="errBanner"></div>
+
+      <div class="summary-grid">
+        <div class="sum-item"><div class="sum-k">Nombre completo</div><div class="sum-v">${esc(form.nombre_completo || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Cédula</div><div class="sum-v">${esc(form.cedula || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Empresa</div><div class="sum-v">${esc(form.empresa || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Sede</div><div class="sum-v">${esc(form.sede || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Cargo</div><div class="sum-v">${esc(form.cargo || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Área o proceso</div><div class="sum-v">${esc(form.area || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Jefe inmediato</div><div class="sum-v">${esc(form.jefe_inmediato || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Ingreso / Último día</div><div class="sum-v">${fmtDate(form.fecha_ingreso)} — ${fmtDate(form.ultimo_dia_laborado)}</div></div>
+      </div>
+
+      <button type="button" class="edit-toggle-btn" onclick="editSec2=!editSec2;renderStep()">
+        ${editSec2 ? '▲ Ocultar edición de datos precargados' : '✏️ Corregir algún dato precargado'}
+      </button>
+
+      ${showFields ? `
+        ${(editSec2 || !form.empresa) ? `
+          <div class="q-block">
+            <label class="q-label">2. Empresa <span class="req">*</span></label>
+            <select id="fEmpresa" onchange="form.empresa=this.value">
+              <option value="">Seleccione...</option>
+              <option value="Tiendas y Marcas del Eje Cafetero (TYM)" ${form.empresa==='Tiendas y Marcas del Eje Cafetero (TYM)'?'selected':''}>Tiendas y Marcas del Eje Cafetero (TYM)</option>
+              <option value="TAT Distribuciones del Eje Cafetero" ${form.empresa==='TAT Distribuciones del Eje Cafetero'?'selected':''}>TAT Distribuciones del Eje Cafetero</option>
+            </select>
+          </div>` : ''}
+        ${editSec2 ? `
+          <div class="q-block"><label class="q-label">3. Nombre completo <span class="req">*</span></label><input type="text" id="fNombre" value="${esc(form.nombre_completo)}" oninput="form.nombre_completo=this.value"></div>
+          <div class="q-block"><label class="q-label">4. Número de cédula <span class="req">*</span></label><input type="number" id="fCedula" value="${esc(form.cedula)}" oninput="form.cedula=this.value"></div>
+          <div class="q-block"><label class="q-label">5. Cargo <span class="req">*</span></label><input type="text" id="fCargo" value="${esc(form.cargo)}" oninput="form.cargo=this.value"></div>
+        ` : ''}
+        ${(editSec2 || !form.area) ? `
+          <div class="q-block">
+            <label class="q-label">6. Área o proceso <span class="req">*</span></label>
+            <select id="fArea" onchange="form.area=this.value">
+              <option value="">Seleccione...</option>
+              ${AREAS.map(a => `<option value="${esc(a)}" ${form.area===a?'selected':''}>${esc(a)}</option>`).join('')}
+            </select>
+          </div>` : ''}
+        ${(editSec2 || !form.sede) ? `
+          <div class="q-block">
+            <label class="q-label">7. Sede <span class="req">*</span></label>
+            <div class="opt-row">
+              ${['Quindío', 'Risaralda', 'Caldas'].map(s => `
+                <label class="opt-item opt-chip ${form.sede===s?'selected':''}" onclick="form.sede='${s}';renderStep()">
+                  ${s}
+                </label>`).join('')}
+            </div>
+          </div>` : ''}
+        ${editSec2 ? `
+          <div class="q-block"><label class="q-label">8. Nombre del jefe inmediato</label><input type="text" value="${esc(form.jefe_inmediato)}" oninput="form.jefe_inmediato=this.value"></div>
+          <div class="q-block"><label class="q-label">9. Fecha de ingreso <span class="req">*</span></label><input type="date" value="${esc(form.fecha_ingreso)}" onchange="form.fecha_ingreso=this.value"></div>
+        ` : ''}
+        ${(editSec2 || !form.ultimo_dia_laborado) ? `
+          <div class="q-block"><label class="q-label">10. Último día laborado <span class="req">*</span></label><input type="date" value="${esc(form.ultimo_dia_laborado)}" onchange="form.ultimo_dia_laborado=this.value"></div>
+        ` : ''}
+      ` : ''}
+
+      <div class="q-block">
+        <label class="q-label">11. Tipo de contrato <span class="req">*</span></label>
+        <div class="opt-row-2">
+          ${['Término indefinido', 'Término fijo', 'Obra o labor', 'Aprendizaje'].map(tc => `
+            <label class="opt-item opt-chip ${form.tipo_contrato===tc?'selected':''}" onclick="form.tipo_contrato='${tc}';renderStep()">
+              ${tc}
+            </label>`).join('')}
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">12. ¿Cómo se da su retiro? <span class="req">*</span></label>
+        <div class="opt-list">
+          ${['Renuncia voluntaria', 'Terminación por decisión de la empresa', 'Vencimiento del contrato', 'Mutuo acuerdo', 'Otro'].map(fr => `
+            <label class="opt-item ${form.forma_retiro===fr?'selected':''}" onclick="form.forma_retiro='${fr}';renderStep()">
+              <input type="radio" name="fr" ${form.forma_retiro===fr?'checked':''}> ${fr}
+            </label>`).join('')}
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="step=1;renderStep()">← Atrás</button>
+        <button class="btn btn-primary" onclick="nextFrom2()">Siguiente →</button>
+      </div>`;
+    return;
+  }
+
+  if (step === 3) {
+    card.innerHTML = `
+      <div class="sec-title">Sección 3. Motivo del retiro</div>
+      <div class="error-banner" id="errBanner"></div>
+
+      <div class="q-block">
+        <label class="q-label">13. ¿Cuál es el motivo PRINCIPAL de su retiro? <span class="req">*</span></label>
+        <div class="opt-list">
+          ${MOTIVOS_RETIRO.map(m => `
+            <label class="opt-item ${form.motivo_principal===m?'selected':''}" onclick="form.motivo_principal='${m}';renderStep()">
+              <input type="radio" name="motivo" ${form.motivo_principal===m?'checked':''}> ${esc(m)}
+            </label>`).join('')}
+        </div>
+        ${form.motivo_principal === 'Otro' ? `
+          <input type="text" style="margin-top:8px" placeholder="Especifique el motivo..." value="${esc(form.motivo_principal_otro)}" oninput="form.motivo_principal_otro=this.value">
+        ` : ''}
+      </div>
+
+      ${renderQuickQuestion('15. En sus palabras, ¿cuál fue la razón principal para tomar esta decisión?', 'razon_palabras')}
+
+      ${renderQuickQuestion('16. ¿Había algo que la empresa pudiera haber hecho para que usted se quedara?', 'que_hubiera_hecho_quedar')}
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="step=2;renderStep()">← Atrás</button>
+        <button class="btn btn-primary" onclick="nextFrom3()">Siguiente →</button>
+      </div>`;
+    return;
+  }
+
+  if (step === 4) {
+    const respondidas = LIKERT_ITEMS.filter(it => form.experiencia[it.key]).length;
+    card.innerHTML = `
+      <div class="sec-title">Sección 4. Su experiencia en la empresa</div>
+      <div class="sec-desc">
+        17. Califique cada aspecto de su experiencia (1 = Muy insatisfecho, 5 = Muy satisfecho). <span class="req">*</span><br>
+        <strong>Progreso: ${respondidas} de ${LIKERT_ITEMS.length} aspectos calificados</strong>
+      </div>
+      <div class="error-banner" id="errBanner"></div>
+
+      ${LIKERT_ITEMS.map(it => {
+        const cur = form.experiencia[it.key] || '';
+        return `
+          <div class="likert-row" id="lk_${it.key}">
+            <div class="likert-title">${esc(it.label)}</div>
+            <div class="likert-opts">
+              ${LIKERT_COLS.map(c => `
+                <button type="button" class="likert-btn ${cur===c.val?'active':''}" onclick="setLikert('${it.key}','${c.val}')">
+                  <span class="num">${c.num}</span>${c.short}
+                </button>`).join('')}
+            </div>
+          </div>`;
+      }).join('')}
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="step=3;renderStep()">← Atrás</button>
+        <button class="btn btn-primary" onclick="nextFrom4()">Siguiente →</button>
+      </div>`;
+    return;
+  }
+
+  if (step === 5) {
+    card.innerHTML = `
+      <div class="sec-title">Sección 5. Comentarios</div>
+      <div class="error-banner" id="errBanner"></div>
+
+      ${renderQuickQuestion('19. ¿Qué fue lo que más le gustó de trabajar en la empresa?', 'mas_gusto')}
+
+      ${renderQuickQuestion('20. ¿Qué fue lo que menos le gustó?', 'menos_gusto')}
+
+      <div class="q-block">
+        <label class="q-label">21. ¿Las funciones que realizó correspondieron a lo que le explicaron al ingresar? <span class="req">*</span></label>
+        <div class="opt-row">
+          ${['Sí', 'Parcialmente', 'No'].map(v => `
+            <label class="opt-item opt-chip ${form.funciones_correspondieron===v?'selected':''}" onclick="form.funciones_correspondieron='${v}';renderStep()">
+              ${v}
+            </label>`).join('')}
+        </div>
+      </div>
+
+      ${renderQuickQuestion('22. ¿Qué debería mejorar su jefe inmediato?', 'mejorar_jefe')}
+
+      ${renderQuickQuestion('23. ¿Qué cambiaría de su área o de su cargo?', 'cambiaria_area_cargo')}
+
+      <div class="q-block">
+        <label class="q-label">24. ¿Vivió alguna situación de conflicto, maltrato o acoso que no haya reportado? <span class="req">*</span></label>
+        <div class="opt-row">
+          ${['No', 'Sí', 'Prefiero no responder'].map(v => `
+            <label class="opt-item opt-chip ${form.situacion_conflicto_acoso===v?'selected':''}" onclick="form.situacion_conflicto_acoso='${v}';renderStep()">
+              ${v}
+            </label>`).join('')}
+        </div>
+      </div>
+
+      ${form.situacion_conflicto_acoso === 'Sí' ? `
+        <div class="q-block" style="background:rgba(224,85,85,0.08);border:1px solid rgba(224,85,85,0.3);padding:12px;border-radius:10px">
+          <label class="q-label">25. Si desea que Gestión Humana lo contacte de manera confidencial, deje su número de celular</label>
+          <input type="tel" placeholder="Ej: 300 000 0000" value="${esc(form.celular_contacto_confidencial)}" oninput="form.celular_contacto_confidencial=this.value">
+        </div>` : ''}
+
+      ${renderQuickQuestion('26. ¿Qué le ofrece su nuevo empleo que aquí no encontró?', 'ofrece_nuevo_empleo')}
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="step=4;renderStep()">← Atrás</button>
+        <button class="btn btn-primary" onclick="nextFrom5()">Siguiente →</button>
+      </div>`;
+    return;
+  }
+
+  if (step === 6) {
+    card.innerHTML = `
+      <div class="sec-title">Sección 6. Recomendación</div>
+      <div class="error-banner" id="errBanner"></div>
+
+      <div class="q-block">
+        <label class="q-label">27. ¿Recomendaría la empresa como lugar para trabajar? <span class="req">*</span></label>
+        <div class="opt-row">
+          ${['Sí', 'Tal vez', 'No'].map(v => `
+            <label class="opt-item opt-chip ${form.recomendaria_empresa===v?'selected':''}" onclick="form.recomendaria_empresa='${v}';renderStep()">
+              ${v}
+            </label>`).join('')}
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">28. ¿Volvería a trabajar con nosotros en el futuro? <span class="req">*</span></label>
+        <div class="opt-row">
+          ${['Sí', 'Tal vez', 'No'].map(v => `
+            <label class="opt-item opt-chip ${form.volveria_trabajar===v?'selected':''}" onclick="form.volveria_trabajar='${v}';renderStep()">
+              ${v}
+            </label>`).join('')}
+        </div>
+      </div>
+
+      <div class="q-block">
+        <label class="q-label">29. En general, ¿cómo califica su experiencia en la empresa? <span class="req">*</span></label>
+        <div class="stars-wrap">
+          ${[1,2,3,4,5].map(n => `
+            <button type="button" class="star-btn ${form.calificacion_general>=n?'active':''}" onclick="form.calificacion_general=${n};renderStep()" title="${n} estrellas">★</button>
+          `).join('')}
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--ts)">
+          ${form.calificacion_general ? `${form.calificacion_general} de 5 estrellas` : 'Toque una estrella para calificar'}
+        </div>
+      </div>
+
+      ${renderQuickQuestion('30. ¿Desea agregar algo más?', 'agregar_algo_mas')}
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="step=5;renderStep()">← Atrás</button>
+        <button class="btn btn-success" id="btnEnviar" onclick="submitFinal()">Enviar encuesta ✓</button>
+      </div>`;
+  }
+}
+
+function setAuth(val) {
+  form.autoriza_datos = val;
+  renderStep();
+}
+
+function nextFrom1() {
+  if (form.autoriza_datos !== true) {
+    return showError('Por favor seleccione si autoriza el tratamiento de datos para continuar.');
+  }
+  step = 2;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submitNoAutoriza() {
+  const { error } = await sb
+    .from('entrevistas_retiro')
+    .update({
+      autoriza_datos: false,
+      estado: 'no_autorizada',
+      fecha_respuesta: new Date().toISOString(),
+    })
+    .eq('id', record.id);
+  if (error) return showError('No se pudo guardar su respuesta. Intente de nuevo.');
+  renderClosing();
+}
+
+function nextFrom2() {
+  if (!form.empresa || !form.nombre_completo.trim() || !form.cedula.trim() || !form.cargo.trim() || !form.area || !form.sede || !form.fecha_ingreso || !form.ultimo_dia_laborado || !form.tipo_contrato || !form.forma_retiro) {
+    return showError('Por favor complete todos los campos obligatorios marcados con *.');
+  }
+  step = 3;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextFrom3() {
+  if (!form.motivo_principal) {
+    return showError('Por favor seleccione el motivo principal de su retiro.');
+  }
+  if (form.motivo_principal === 'Otro' && !form.motivo_principal_otro.trim()) {
+    return showError('Por favor especifique cuál fue el otro motivo.');
+  }
+  step = 4;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setLikert(key, val) {
+  form.experiencia[key] = val;
+  renderStep();
+}
+
+function nextFrom4() {
+  const faltantes = LIKERT_ITEMS.filter(it => !form.experiencia[it.key]);
+  if (faltantes.length > 0) {
+    faltantes.forEach(it => {
+      const el = document.getElementById('lk_' + it.key);
+      if (el) el.classList.add('missing');
+    });
+    return showError(`Por favor califique todos los aspectos (faltan ${faltantes.length}).`);
+  }
+  step = 5;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextFrom5() {
+  if (!form.funciones_correspondieron) {
+    return showError('Por favor responda la pregunta 21.');
+  }
+  if (!form.situacion_conflicto_acoso) {
+    return showError('Por favor responda la pregunta 24.');
+  }
+  step = 6;
+  renderStep();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submitFinal() {
+  if (!form.recomendaria_empresa || !form.volveria_trabajar || !form.calificacion_general) {
+    return showError('Por favor responda las preguntas obligatorias (27, 28 y 29).');
+  }
+  const btn = document.getElementById('btnEnviar');
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
+  const payload = {
+    autoriza_datos: true,
+    estado: 'respondida',
+    fecha_respuesta: new Date().toISOString(),
+    empresa: form.empresa,
+    nombre_completo: form.nombre_completo.trim(),
+    cedula: form.cedula.trim(),
+    cargo: form.cargo.trim(),
+    area: form.area,
+    sede: form.sede,
+    jefe_inmediato: form.jefe_inmediato.trim(),
+    fecha_ingreso: form.fecha_ingreso || null,
+    ultimo_dia_laborado: form.ultimo_dia_laborado || null,
+    tipo_contrato: form.tipo_contrato,
+    forma_retiro: form.forma_retiro,
+    motivo_principal: form.motivo_principal,
+    motivo_principal_otro: form.motivo_principal === 'Otro' ? form.motivo_principal_otro.trim() : null,
+    razon_palabras: form.razon_palabras.trim() || null,
+    que_hubiera_hecho_quedar: form.que_hubiera_hecho_quedar.trim() || null,
+    experiencia: form.experiencia,
+    mas_gusto: form.mas_gusto.trim() || null,
+    menos_gusto: form.menos_gusto.trim() || null,
+    funciones_correspondieron: form.funciones_correspondieron,
+    mejorar_jefe: form.mejorar_jefe.trim() || null,
+    cambiaria_area_cargo: form.cambiaria_area_cargo.trim() || null,
+    situacion_conflicto_acoso: form.situacion_conflicto_acoso,
+    celular_contacto_confidencial: form.situacion_conflicto_acoso === 'Sí' ? (form.celular_contacto_confidencial.trim() || null) : null,
+    ofrece_nuevo_empleo: form.ofrece_nuevo_empleo.trim() || null,
+    recomendaria_empresa: form.recomendaria_empresa,
+    volveria_trabajar: form.volveria_trabajar,
+    calificacion_general: form.calificacion_general,
+    agregar_algo_mas: form.agregar_algo_mas.trim() || null,
+    alerta_convivencia: form.situacion_conflicto_acoso === 'Sí',
+  };
+
+  const { error } = await sb
+    .from('entrevistas_retiro')
+    .update(payload)
+    .eq('id', record.id);
+
+  if (error) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Enviar encuesta ✓'; }
+    return showError('Error al guardar la encuesta: ' + error.message);
+  }
+  renderClosing();
+}
+
+init();
+</script>
+</body>
+</html>
