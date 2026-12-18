@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -503,7 +503,7 @@ function syncQuickField(field) {
   const parts = [...(quickSelected[field] || [])];
   const extra = (customText[field] || '').trim();
   if (extra) parts.push(extra);
-  form[field] = parts.join(' | ');
+  survey[field] = parts.join(' | ');
 }
 
 function toggleQuickChip(field, idx) {
@@ -543,7 +543,7 @@ let record = null;
 let step = 1;
 let editSec2 = false;
 
-const form = {
+const survey = {
   autoriza_datos: null,
   empresa: '',
   nombre_completo: '',
@@ -616,17 +616,17 @@ async function init() {
   }
 
   // Pre-cargar datos arrastrados desde GH PRO
-  form.empresa = record.empresa || '';
-  form.nombre_completo = record.nombre_completo || '';
-  form.cedula = record.cedula || '';
-  form.cargo = record.cargo || '';
-  form.area = record.area || '';
-  form.sede = record.sede || '';
-  form.jefe_inmediato = record.jefe_inmediato || '';
-  form.fecha_ingreso = record.fecha_ingreso ? String(record.fecha_ingreso).split('T')[0] : '';
-  form.ultimo_dia_laborado = record.ultimo_dia_laborado ? String(record.ultimo_dia_laborado).split('T')[0] : '';
-  form.tipo_contrato = record.tipo_contrato || '';
-  form.forma_retiro = record.forma_retiro || '';
+  survey.empresa = record.empresa || '';
+  survey.nombre_completo = record.nombre_completo || '';
+  survey.cedula = record.cedula || '';
+  survey.cargo = record.cargo || '';
+  survey.area = record.area || '';
+  survey.sede = record.sede || '';
+  survey.jefe_inmediato = record.jefe_inmediato || '';
+  survey.fecha_ingreso = record.fecha_ingreso ? String(record.fecha_ingreso).split('T')[0] : '';
+  survey.ultimo_dia_laborado = record.ultimo_dia_laborado ? String(record.ultimo_dia_laborado).split('T')[0] : '';
+  survey.tipo_contrato = record.tipo_contrato || '';
+  survey.forma_retiro = record.forma_retiro || '';
 
   document.getElementById('progressWrap').style.display = 'block';
   renderStep();
@@ -681,12 +681,12 @@ function renderStep() {
       <div class="q-block">
         <label class="q-label">1. Autorizo a la empresa a tratar la información de esta encuesta con fines estadísticos y de mejoramiento interno, de forma confidencial, conforme a la Ley 1581 de 2012. <span class="req">*</span></label>
         <div class="opt-row-2">
-          <button type="button" class="opt-item opt-chip ${form.autoriza_datos === true ? 'selected' : ''}" onclick="setAuth(true)">Sí, autorizo</button>
-          <button type="button" class="opt-item opt-chip ${form.autoriza_datos === false ? 'selected' : ''}" onclick="setAuth(false)">No autorizo</button>
+          <button type="button" class="opt-item opt-chip ${survey.autoriza_datos === true ? 'selected' : ''}" onclick="setAuth(true)">Sí, autorizo</button>
+          <button type="button" class="opt-item opt-chip ${survey.autoriza_datos === false ? 'selected' : ''}" onclick="setAuth(false)">No autorizo</button>
         </div>
       </div>
       <div class="nav-actions">
-        ${form.autoriza_datos === false
+        ${survey.autoriza_datos === false
           ? `<button class="btn btn-success" onclick="submitNoAutoriza()">Enviar respuesta</button>`
           : `<button class="btn btn-primary" onclick="nextFrom1()">Siguiente →</button>`}
       </div>`;
@@ -694,7 +694,7 @@ function renderStep() {
   }
 
   if (step === 2) {
-    const missingAny = !form.empresa || !form.nombre_completo || !form.cedula || !form.cargo || !form.area || !form.sede || !form.fecha_ingreso || !form.ultimo_dia_laborado || !form.tipo_contrato || !form.forma_retiro;
+    const missingAny = !survey.empresa || !survey.nombre_completo || !survey.cedula || !survey.cargo || !survey.area || !survey.sede || !survey.fecha_ingreso || !survey.ultimo_dia_laborado || !survey.tipo_contrato || !survey.forma_retiro;
     const showFields = editSec2 || missingAny;
 
     card.innerHTML = `
@@ -705,14 +705,14 @@ function renderStep() {
       <div class="error-banner" id="errBanner"></div>
 
       <div class="summary-grid">
-        <div class="sum-item"><div class="sum-k">Nombre completo</div><div class="sum-v">${esc(form.nombre_completo || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Cédula</div><div class="sum-v">${esc(form.cedula || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Empresa</div><div class="sum-v">${esc(form.empresa || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Sede</div><div class="sum-v">${esc(form.sede || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Cargo</div><div class="sum-v">${esc(form.cargo || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Área o proceso</div><div class="sum-v">${esc(form.area || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Jefe inmediato</div><div class="sum-v">${esc(form.jefe_inmediato || '—')}</div></div>
-        <div class="sum-item"><div class="sum-k">Ingreso / Último día</div><div class="sum-v">${fmtDate(form.fecha_ingreso)} — ${fmtDate(form.ultimo_dia_laborado)}</div></div>
+        <div class="sum-item"><div class="sum-k">Nombre completo</div><div class="sum-v">${esc(survey.nombre_completo || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Cédula</div><div class="sum-v">${esc(survey.cedula || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Empresa</div><div class="sum-v">${esc(survey.empresa || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Sede</div><div class="sum-v">${esc(survey.sede || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Cargo</div><div class="sum-v">${esc(survey.cargo || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Área o proceso</div><div class="sum-v">${esc(survey.area || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Jefe inmediato</div><div class="sum-v">${esc(survey.jefe_inmediato || '—')}</div></div>
+        <div class="sum-item"><div class="sum-k">Ingreso / Último día</div><div class="sum-v">${fmtDate(survey.fecha_ingreso)} — ${fmtDate(survey.ultimo_dia_laborado)}</div></div>
       </div>
 
       <button type="button" class="edit-toggle-btn" onclick="editSec2=!editSec2;renderStep()">
@@ -720,44 +720,44 @@ function renderStep() {
       </button>
 
       ${showFields ? `
-        ${(editSec2 || !form.empresa) ? `
+        ${(editSec2 || !survey.empresa) ? `
           <div class="q-block">
             <label class="q-label">2. Empresa <span class="req">*</span></label>
-            <select id="fEmpresa" onchange="form.empresa=this.value">
+            <select id="fEmpresa" onchange="survey.empresa=this.value">
               <option value="">Seleccione...</option>
-              <option value="Tiendas y Marcas del Eje Cafetero (TYM)" ${form.empresa==='Tiendas y Marcas del Eje Cafetero (TYM)'?'selected':''}>Tiendas y Marcas del Eje Cafetero (TYM)</option>
-              <option value="TAT Distribuciones del Eje Cafetero" ${form.empresa==='TAT Distribuciones del Eje Cafetero'?'selected':''}>TAT Distribuciones del Eje Cafetero</option>
+              <option value="Tiendas y Marcas del Eje Cafetero (TYM)" ${survey.empresa==='Tiendas y Marcas del Eje Cafetero (TYM)'?'selected':''}>Tiendas y Marcas del Eje Cafetero (TYM)</option>
+              <option value="TAT Distribuciones del Eje Cafetero" ${survey.empresa==='TAT Distribuciones del Eje Cafetero'?'selected':''}>TAT Distribuciones del Eje Cafetero</option>
             </select>
           </div>` : ''}
         ${editSec2 ? `
-          <div class="q-block"><label class="q-label">3. Nombre completo <span class="req">*</span></label><input type="text" id="fNombre" value="${esc(form.nombre_completo)}" oninput="form.nombre_completo=this.value"></div>
-          <div class="q-block"><label class="q-label">4. Número de cédula <span class="req">*</span></label><input type="number" id="fCedula" value="${esc(form.cedula)}" oninput="form.cedula=this.value"></div>
-          <div class="q-block"><label class="q-label">5. Cargo <span class="req">*</span></label><input type="text" id="fCargo" value="${esc(form.cargo)}" oninput="form.cargo=this.value"></div>
+          <div class="q-block"><label class="q-label">3. Nombre completo <span class="req">*</span></label><input type="text" id="fNombre" value="${esc(survey.nombre_completo)}" oninput="survey.nombre_completo=this.value"></div>
+          <div class="q-block"><label class="q-label">4. Número de cédula <span class="req">*</span></label><input type="number" id="fCedula" value="${esc(survey.cedula)}" oninput="survey.cedula=this.value"></div>
+          <div class="q-block"><label class="q-label">5. Cargo <span class="req">*</span></label><input type="text" id="fCargo" value="${esc(survey.cargo)}" oninput="survey.cargo=this.value"></div>
         ` : ''}
-        ${(editSec2 || !form.area) ? `
+        ${(editSec2 || !survey.area) ? `
           <div class="q-block">
             <label class="q-label">6. Área o proceso <span class="req">*</span></label>
-            <select id="fArea" onchange="form.area=this.value">
+            <select id="fArea" onchange="survey.area=this.value">
               <option value="">Seleccione...</option>
-              ${AREAS.map(a => `<option value="${esc(a)}" ${form.area===a?'selected':''}>${esc(a)}</option>`).join('')}
+              ${AREAS.map(a => `<option value="${esc(a)}" ${survey.area===a?'selected':''}>${esc(a)}</option>`).join('')}
             </select>
           </div>` : ''}
-        ${(editSec2 || !form.sede) ? `
+        ${(editSec2 || !survey.sede) ? `
           <div class="q-block">
             <label class="q-label">7. Sede <span class="req">*</span></label>
             <div class="opt-row">
               ${['Quindío', 'Risaralda', 'Caldas'].map(s => `
-                <button type="button" class="opt-item opt-chip ${form.sede===s?'selected':''}" onclick="form.sede='${s}';renderStep()">
+                <button type="button" class="opt-item opt-chip ${survey.sede===s?'selected':''}" onclick="survey.sede='${s}';renderStep()">
                   ${s}
                 </button>`).join('')}
             </div>
           </div>` : ''}
         ${editSec2 ? `
-          <div class="q-block"><label class="q-label">8. Nombre del jefe inmediato</label><input type="text" value="${esc(form.jefe_inmediato)}" oninput="form.jefe_inmediato=this.value"></div>
-          <div class="q-block"><label class="q-label">9. Fecha de ingreso <span class="req">*</span></label><input type="date" value="${esc(form.fecha_ingreso)}" onchange="form.fecha_ingreso=this.value"></div>
+          <div class="q-block"><label class="q-label">8. Nombre del jefe inmediato</label><input type="text" value="${esc(survey.jefe_inmediato)}" oninput="survey.jefe_inmediato=this.value"></div>
+          <div class="q-block"><label class="q-label">9. Fecha de ingreso <span class="req">*</span></label><input type="date" value="${esc(survey.fecha_ingreso)}" onchange="survey.fecha_ingreso=this.value"></div>
         ` : ''}
-        ${(editSec2 || !form.ultimo_dia_laborado) ? `
-          <div class="q-block"><label class="q-label">10. Último día laborado <span class="req">*</span></label><input type="date" value="${esc(form.ultimo_dia_laborado)}" onchange="form.ultimo_dia_laborado=this.value"></div>
+        ${(editSec2 || !survey.ultimo_dia_laborado) ? `
+          <div class="q-block"><label class="q-label">10. Último día laborado <span class="req">*</span></label><input type="date" value="${esc(survey.ultimo_dia_laborado)}" onchange="survey.ultimo_dia_laborado=this.value"></div>
         ` : ''}
       ` : ''}
 
@@ -765,7 +765,7 @@ function renderStep() {
         <label class="q-label">11. Tipo de contrato <span class="req">*</span></label>
         <div class="opt-row-2">
           ${['Término indefinido', 'Término fijo', 'Obra o labor', 'Aprendizaje'].map(tc => `
-            <button type="button" class="opt-item opt-chip ${form.tipo_contrato===tc?'selected':''}" onclick="form.tipo_contrato='${tc}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${survey.tipo_contrato===tc?'selected':''}" onclick="survey.tipo_contrato='${tc}';renderStep()">
               ${tc}
             </button>`).join('')}
         </div>
@@ -775,7 +775,7 @@ function renderStep() {
         <label class="q-label">12. ¿Cómo se da su retiro? <span class="req">*</span></label>
         <div class="opt-list">
           ${['Renuncia voluntaria', 'Terminación por decisión de la empresa', 'Vencimiento del contrato', 'Mutuo acuerdo', 'Otro'].map(fr => `
-            <button type="button" class="opt-item ${form.forma_retiro===fr?'selected':''}" onclick="form.forma_retiro='${fr}';renderStep()">
+            <button type="button" class="opt-item ${survey.forma_retiro===fr?'selected':''}" onclick="survey.forma_retiro='${fr}';renderStep()">
               <span class="radio-dot"></span> ${fr}
             </button>`).join('')}
         </div>
@@ -797,12 +797,12 @@ function renderStep() {
         <label class="q-label">13. ¿Cuál es el motivo PRINCIPAL de su retiro? <span class="req">*</span></label>
         <div class="opt-list">
           ${MOTIVOS_RETIRO.map((m, idx) => `
-            <button type="button" class="opt-item ${form.motivo_principal===m?'selected':''}" onclick="form.motivo_principal=MOTIVOS_RETIRO[${idx}];renderStep()">
+            <button type="button" class="opt-item ${survey.motivo_principal===m?'selected':''}" onclick="survey.motivo_principal=MOTIVOS_RETIRO[${idx}];renderStep()">
               <span class="radio-dot"></span> ${esc(m)}
             </button>`).join('')}
         </div>
-        ${form.motivo_principal === 'Otro' ? `
-          <input type="text" style="margin-top:8px" placeholder="Especifique el motivo..." value="${esc(form.motivo_principal_otro)}" oninput="form.motivo_principal_otro=this.value">
+        ${survey.motivo_principal === 'Otro' ? `
+          <input type="text" style="margin-top:8px" placeholder="Especifique el motivo..." value="${esc(survey.motivo_principal_otro)}" oninput="survey.motivo_principal_otro=this.value">
         ` : ''}
       </div>
 
@@ -818,7 +818,7 @@ function renderStep() {
   }
 
   if (step === 4) {
-    const respondidas = LIKERT_ITEMS.filter(it => form.experiencia[it.key]).length;
+    const respondidas = LIKERT_ITEMS.filter(it => survey.experiencia[it.key]).length;
     card.innerHTML = `
       <div class="sec-title">Sección 4. Su experiencia en la empresa</div>
       <div class="sec-desc">
@@ -828,7 +828,7 @@ function renderStep() {
       <div class="error-banner" id="errBanner"></div>
 
       ${LIKERT_ITEMS.map(it => {
-        const cur = form.experiencia[it.key] || '';
+        const cur = survey.experiencia[it.key] || '';
         return `
           <div class="likert-row" id="lk_${it.key}">
             <div class="likert-title">${esc(it.label)}</div>
@@ -861,7 +861,7 @@ function renderStep() {
         <label class="q-label">21. ¿Las funciones que realizó correspondieron a lo que le explicaron al ingresar? <span class="req">*</span></label>
         <div class="opt-row">
           ${['Sí', 'Parcialmente', 'No'].map(v => `
-            <button type="button" class="opt-item opt-chip ${form.funciones_correspondieron===v?'selected':''}" onclick="form.funciones_correspondieron='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${survey.funciones_correspondieron===v?'selected':''}" onclick="survey.funciones_correspondieron='${v}';renderStep()">
               ${v}
             </button>`).join('')}
         </div>
@@ -875,16 +875,16 @@ function renderStep() {
         <label class="q-label">24. ¿Vivió alguna situación de conflicto, maltrato o acoso que no haya reportado? <span class="req">*</span></label>
         <div class="opt-row">
           ${['No', 'Sí', 'Prefiero no responder'].map(v => `
-            <button type="button" class="opt-item opt-chip ${form.situacion_conflicto_acoso===v?'selected':''}" onclick="form.situacion_conflicto_acoso='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${survey.situacion_conflicto_acoso===v?'selected':''}" onclick="survey.situacion_conflicto_acoso='${v}';renderStep()">
               ${v}
             </button>`).join('')}
         </div>
       </div>
 
-      ${form.situacion_conflicto_acoso === 'Sí' ? `
+      ${survey.situacion_conflicto_acoso === 'Sí' ? `
         <div class="q-block" style="background:rgba(224,85,85,0.08);border:1px solid rgba(224,85,85,0.3);padding:12px;border-radius:10px">
           <label class="q-label">25. Si desea que Gestión Humana lo contacte de manera confidencial, deje su número de celular</label>
-          <input type="tel" placeholder="Ej: 300 000 0000" value="${esc(form.celular_contacto_confidencial)}" oninput="form.celular_contacto_confidencial=this.value">
+          <input type="tel" placeholder="Ej: 300 000 0000" value="${esc(survey.celular_contacto_confidencial)}" oninput="survey.celular_contacto_confidencial=this.value">
         </div>` : ''}
 
       ${renderQuickQuestion('26. ¿Qué le ofrece su nuevo empleo que aquí no encontró?', 'ofrece_nuevo_empleo')}
@@ -905,7 +905,7 @@ function renderStep() {
         <label class="q-label">27. ¿Recomendaría la empresa como lugar para trabajar? <span class="req">*</span></label>
         <div class="opt-row">
           ${['Sí', 'Tal vez', 'No'].map(v => `
-            <button type="button" class="opt-item opt-chip ${form.recomendaria_empresa===v?'selected':''}" onclick="form.recomendaria_empresa='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${survey.recomendaria_empresa===v?'selected':''}" onclick="survey.recomendaria_empresa='${v}';renderStep()">
               ${v}
             </button>`).join('')}
         </div>
@@ -915,7 +915,7 @@ function renderStep() {
         <label class="q-label">28. ¿Volvería a trabajar con nosotros en el futuro? <span class="req">*</span></label>
         <div class="opt-row">
           ${['Sí', 'Tal vez', 'No'].map(v => `
-            <button type="button" class="opt-item opt-chip ${form.volveria_trabajar===v?'selected':''}" onclick="form.volveria_trabajar='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${survey.volveria_trabajar===v?'selected':''}" onclick="survey.volveria_trabajar='${v}';renderStep()">
               ${v}
             </button>`).join('')}
         </div>
@@ -925,11 +925,11 @@ function renderStep() {
         <label class="q-label">29. En general, ¿cómo califica su experiencia en la empresa? <span class="req">*</span></label>
         <div class="stars-wrap">
           ${[1,2,3,4,5].map(n => `
-            <button type="button" class="star-btn ${form.calificacion_general>=n?'active':''}" onclick="form.calificacion_general=${n};renderStep()" title="${n} estrellas">★</button>
+            <button type="button" class="star-btn ${survey.calificacion_general>=n?'active':''}" onclick="survey.calificacion_general=${n};renderStep()" title="${n} estrellas">★</button>
           `).join('')}
         </div>
         <div style="text-align:center;font-size:12px;color:var(--ts)">
-          ${form.calificacion_general ? `${form.calificacion_general} de 5 estrellas` : 'Toque una estrella para calificar'}
+          ${survey.calificacion_general ? `${survey.calificacion_general} de 5 estrellas` : 'Toque una estrella para calificar'}
         </div>
       </div>
 
@@ -943,12 +943,12 @@ function renderStep() {
 }
 
 function setAuth(val) {
-  form.autoriza_datos = val;
+  survey.autoriza_datos = val;
   renderStep();
 }
 
 function nextFrom1() {
-  if (form.autoriza_datos !== true) {
+  if (survey.autoriza_datos !== true) {
     return showError('Por favor seleccione si autoriza el tratamiento de datos para continuar.');
   }
   step = 2;
@@ -970,7 +970,7 @@ async function submitNoAutoriza() {
 }
 
 function nextFrom2() {
-  if (!form.empresa || !form.nombre_completo.trim() || !form.cedula.trim() || !form.cargo.trim() || !form.area || !form.sede || !form.fecha_ingreso || !form.ultimo_dia_laborado || !form.tipo_contrato || !form.forma_retiro) {
+  if (!survey.empresa || !survey.nombre_completo.trim() || !survey.cedula.trim() || !survey.cargo.trim() || !survey.area || !survey.sede || !survey.fecha_ingreso || !survey.ultimo_dia_laborado || !survey.tipo_contrato || !survey.forma_retiro) {
     return showError('Por favor complete todos los campos obligatorios marcados con *.');
   }
   step = 3;
@@ -979,10 +979,10 @@ function nextFrom2() {
 }
 
 function nextFrom3() {
-  if (!form.motivo_principal) {
+  if (!survey.motivo_principal) {
     return showError('Por favor seleccione el motivo principal de su retiro.');
   }
-  if (form.motivo_principal === 'Otro' && !form.motivo_principal_otro.trim()) {
+  if (survey.motivo_principal === 'Otro' && !survey.motivo_principal_otro.trim()) {
     return showError('Por favor especifique cuál fue el otro motivo.');
   }
   step = 4;
@@ -991,12 +991,12 @@ function nextFrom3() {
 }
 
 function setLikert(key, val) {
-  form.experiencia[key] = val;
+  survey.experiencia[key] = val;
   renderStep();
 }
 
 function nextFrom4() {
-  const faltantes = LIKERT_ITEMS.filter(it => !form.experiencia[it.key]);
+  const faltantes = LIKERT_ITEMS.filter(it => !survey.experiencia[it.key]);
   if (faltantes.length > 0) {
     faltantes.forEach(it => {
       const el = document.getElementById('lk_' + it.key);
@@ -1010,10 +1010,10 @@ function nextFrom4() {
 }
 
 function nextFrom5() {
-  if (!form.funciones_correspondieron) {
+  if (!survey.funciones_correspondieron) {
     return showError('Por favor responda la pregunta 21.');
   }
-  if (!form.situacion_conflicto_acoso) {
+  if (!survey.situacion_conflicto_acoso) {
     return showError('Por favor responda la pregunta 24.');
   }
   step = 6;
@@ -1022,7 +1022,7 @@ function nextFrom5() {
 }
 
 async function submitFinal() {
-  if (!form.recomendaria_empresa || !form.volveria_trabajar || !form.calificacion_general) {
+  if (!survey.recomendaria_empresa || !survey.volveria_trabajar || !survey.calificacion_general) {
     return showError('Por favor responda las preguntas obligatorias (27, 28 y 29).');
   }
   const btn = document.getElementById('btnEnviar');
@@ -1032,35 +1032,35 @@ async function submitFinal() {
     autoriza_datos: true,
     estado: 'respondida',
     fecha_respuesta: new Date().toISOString(),
-    empresa: form.empresa,
-    nombre_completo: form.nombre_completo.trim(),
-    cedula: form.cedula.trim(),
-    cargo: form.cargo.trim(),
-    area: form.area,
-    sede: form.sede,
-    jefe_inmediato: form.jefe_inmediato.trim(),
-    fecha_ingreso: form.fecha_ingreso || null,
-    ultimo_dia_laborado: form.ultimo_dia_laborado || null,
-    tipo_contrato: form.tipo_contrato,
-    forma_retiro: form.forma_retiro,
-    motivo_principal: form.motivo_principal,
-    motivo_principal_otro: form.motivo_principal === 'Otro' ? form.motivo_principal_otro.trim() : null,
-    razon_palabras: form.razon_palabras.trim() || null,
-    que_hubiera_hecho_quedar: form.que_hubiera_hecho_quedar.trim() || null,
-    experiencia: form.experiencia,
-    mas_gusto: form.mas_gusto.trim() || null,
-    menos_gusto: form.menos_gusto.trim() || null,
-    funciones_correspondieron: form.funciones_correspondieron,
-    mejorar_jefe: form.mejorar_jefe.trim() || null,
-    cambiaria_area_cargo: form.cambiaria_area_cargo.trim() || null,
-    situacion_conflicto_acoso: form.situacion_conflicto_acoso,
-    celular_contacto_confidencial: form.situacion_conflicto_acoso === 'Sí' ? (form.celular_contacto_confidencial.trim() || null) : null,
-    ofrece_nuevo_empleo: form.ofrece_nuevo_empleo.trim() || null,
-    recomendaria_empresa: form.recomendaria_empresa,
-    volveria_trabajar: form.volveria_trabajar,
-    calificacion_general: form.calificacion_general,
-    agregar_algo_mas: form.agregar_algo_mas.trim() || null,
-    alerta_convivencia: form.situacion_conflicto_acoso === 'Sí',
+    empresa: survey.empresa,
+    nombre_completo: survey.nombre_completo.trim(),
+    cedula: survey.cedula.trim(),
+    cargo: survey.cargo.trim(),
+    area: survey.area,
+    sede: survey.sede,
+    jefe_inmediato: survey.jefe_inmediato.trim(),
+    fecha_ingreso: survey.fecha_ingreso || null,
+    ultimo_dia_laborado: survey.ultimo_dia_laborado || null,
+    tipo_contrato: survey.tipo_contrato,
+    forma_retiro: survey.forma_retiro,
+    motivo_principal: survey.motivo_principal,
+    motivo_principal_otro: survey.motivo_principal === 'Otro' ? survey.motivo_principal_otro.trim() : null,
+    razon_palabras: survey.razon_palabras.trim() || null,
+    que_hubiera_hecho_quedar: survey.que_hubiera_hecho_quedar.trim() || null,
+    experiencia: survey.experiencia,
+    mas_gusto: survey.mas_gusto.trim() || null,
+    menos_gusto: survey.menos_gusto.trim() || null,
+    funciones_correspondieron: survey.funciones_correspondieron,
+    mejorar_jefe: survey.mejorar_jefe.trim() || null,
+    cambiaria_area_cargo: survey.cambiaria_area_cargo.trim() || null,
+    situacion_conflicto_acoso: survey.situacion_conflicto_acoso,
+    celular_contacto_confidencial: survey.situacion_conflicto_acoso === 'Sí' ? (survey.celular_contacto_confidencial.trim() || null) : null,
+    ofrece_nuevo_empleo: survey.ofrece_nuevo_empleo.trim() || null,
+    recomendaria_empresa: survey.recomendaria_empresa,
+    volveria_trabajar: survey.volveria_trabajar,
+    calificacion_general: survey.calificacion_general,
+    agregar_algo_mas: survey.agregar_algo_mas.trim() || null,
+    alerta_convivencia: survey.situacion_conflicto_acoso === 'Sí',
   };
 
   const { error } = await sb
