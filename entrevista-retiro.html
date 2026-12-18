@@ -139,21 +139,35 @@
       display: flex; flex-direction: column; gap: 8px;
     }
     .opt-item {
-      display: flex; align-items: flex-start; gap: 10px;
+      display: flex; align-items: center; gap: 10px;
+      width: 100%;
       background: rgba(255,255,255,0.035);
       border: 1px solid var(--border);
+      color: var(--tp);
       border-radius: var(--rsm);
       padding: 11px 12px;
       cursor: pointer;
       transition: all .15s;
       font-size: 14px;
+      font-family: inherit;
+      text-align: left;
     }
     .opt-item:hover { background: rgba(58,130,200,0.10); border-color: rgba(58,130,200,0.4); }
     .opt-item.selected {
       background: rgba(58,130,200,0.18);
       border-color: var(--accent);
     }
-    .opt-item input { margin-top: 3px; accent-color: var(--accent); }
+    .radio-dot {
+      width: 16px; height: 16px; min-width: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--ts);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opt-item.selected .radio-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: inset 0 0 0 3px var(--bg2);
+    }
 
     .opt-row {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
@@ -667,12 +681,8 @@ function renderStep() {
       <div class="q-block">
         <label class="q-label">1. Autorizo a la empresa a tratar la información de esta encuesta con fines estadísticos y de mejoramiento interno, de forma confidencial, conforme a la Ley 1581 de 2012. <span class="req">*</span></label>
         <div class="opt-row-2">
-          <label class="opt-item opt-chip ${form.autoriza_datos === true ? 'selected' : ''}" onclick="setAuth(true)">
-            <input type="radio" name="auth" ${form.autoriza_datos === true ? 'checked' : ''} style="display:none"> Sí, autorizo
-          </label>
-          <label class="opt-item opt-chip ${form.autoriza_datos === false ? 'selected' : ''}" onclick="setAuth(false)">
-            <input type="radio" name="auth" ${form.autoriza_datos === false ? 'checked' : ''} style="display:none"> No autorizo
-          </label>
+          <button type="button" class="opt-item opt-chip ${form.autoriza_datos === true ? 'selected' : ''}" onclick="setAuth(true)">Sí, autorizo</button>
+          <button type="button" class="opt-item opt-chip ${form.autoriza_datos === false ? 'selected' : ''}" onclick="setAuth(false)">No autorizo</button>
         </div>
       </div>
       <div class="nav-actions">
@@ -737,9 +747,9 @@ function renderStep() {
             <label class="q-label">7. Sede <span class="req">*</span></label>
             <div class="opt-row">
               ${['Quindío', 'Risaralda', 'Caldas'].map(s => `
-                <label class="opt-item opt-chip ${form.sede===s?'selected':''}" onclick="form.sede='${s}';renderStep()">
+                <button type="button" class="opt-item opt-chip ${form.sede===s?'selected':''}" onclick="form.sede='${s}';renderStep()">
                   ${s}
-                </label>`).join('')}
+                </button>`).join('')}
             </div>
           </div>` : ''}
         ${editSec2 ? `
@@ -755,9 +765,9 @@ function renderStep() {
         <label class="q-label">11. Tipo de contrato <span class="req">*</span></label>
         <div class="opt-row-2">
           ${['Término indefinido', 'Término fijo', 'Obra o labor', 'Aprendizaje'].map(tc => `
-            <label class="opt-item opt-chip ${form.tipo_contrato===tc?'selected':''}" onclick="form.tipo_contrato='${tc}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${form.tipo_contrato===tc?'selected':''}" onclick="form.tipo_contrato='${tc}';renderStep()">
               ${tc}
-            </label>`).join('')}
+            </button>`).join('')}
         </div>
       </div>
 
@@ -765,9 +775,9 @@ function renderStep() {
         <label class="q-label">12. ¿Cómo se da su retiro? <span class="req">*</span></label>
         <div class="opt-list">
           ${['Renuncia voluntaria', 'Terminación por decisión de la empresa', 'Vencimiento del contrato', 'Mutuo acuerdo', 'Otro'].map(fr => `
-            <label class="opt-item ${form.forma_retiro===fr?'selected':''}" onclick="form.forma_retiro='${fr}';renderStep()">
-              <input type="radio" name="fr" ${form.forma_retiro===fr?'checked':''}> ${fr}
-            </label>`).join('')}
+            <button type="button" class="opt-item ${form.forma_retiro===fr?'selected':''}" onclick="form.forma_retiro='${fr}';renderStep()">
+              <span class="radio-dot"></span> ${fr}
+            </button>`).join('')}
         </div>
       </div>
 
@@ -786,10 +796,10 @@ function renderStep() {
       <div class="q-block">
         <label class="q-label">13. ¿Cuál es el motivo PRINCIPAL de su retiro? <span class="req">*</span></label>
         <div class="opt-list">
-          ${MOTIVOS_RETIRO.map(m => `
-            <label class="opt-item ${form.motivo_principal===m?'selected':''}" onclick="form.motivo_principal='${m}';renderStep()">
-              <input type="radio" name="motivo" ${form.motivo_principal===m?'checked':''}> ${esc(m)}
-            </label>`).join('')}
+          ${MOTIVOS_RETIRO.map((m, idx) => `
+            <button type="button" class="opt-item ${form.motivo_principal===m?'selected':''}" onclick="form.motivo_principal=MOTIVOS_RETIRO[${idx}];renderStep()">
+              <span class="radio-dot"></span> ${esc(m)}
+            </button>`).join('')}
         </div>
         ${form.motivo_principal === 'Otro' ? `
           <input type="text" style="margin-top:8px" placeholder="Especifique el motivo..." value="${esc(form.motivo_principal_otro)}" oninput="form.motivo_principal_otro=this.value">
@@ -851,9 +861,9 @@ function renderStep() {
         <label class="q-label">21. ¿Las funciones que realizó correspondieron a lo que le explicaron al ingresar? <span class="req">*</span></label>
         <div class="opt-row">
           ${['Sí', 'Parcialmente', 'No'].map(v => `
-            <label class="opt-item opt-chip ${form.funciones_correspondieron===v?'selected':''}" onclick="form.funciones_correspondieron='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${form.funciones_correspondieron===v?'selected':''}" onclick="form.funciones_correspondieron='${v}';renderStep()">
               ${v}
-            </label>`).join('')}
+            </button>`).join('')}
         </div>
       </div>
 
@@ -865,9 +875,9 @@ function renderStep() {
         <label class="q-label">24. ¿Vivió alguna situación de conflicto, maltrato o acoso que no haya reportado? <span class="req">*</span></label>
         <div class="opt-row">
           ${['No', 'Sí', 'Prefiero no responder'].map(v => `
-            <label class="opt-item opt-chip ${form.situacion_conflicto_acoso===v?'selected':''}" onclick="form.situacion_conflicto_acoso='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${form.situacion_conflicto_acoso===v?'selected':''}" onclick="form.situacion_conflicto_acoso='${v}';renderStep()">
               ${v}
-            </label>`).join('')}
+            </button>`).join('')}
         </div>
       </div>
 
@@ -895,9 +905,9 @@ function renderStep() {
         <label class="q-label">27. ¿Recomendaría la empresa como lugar para trabajar? <span class="req">*</span></label>
         <div class="opt-row">
           ${['Sí', 'Tal vez', 'No'].map(v => `
-            <label class="opt-item opt-chip ${form.recomendaria_empresa===v?'selected':''}" onclick="form.recomendaria_empresa='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${form.recomendaria_empresa===v?'selected':''}" onclick="form.recomendaria_empresa='${v}';renderStep()">
               ${v}
-            </label>`).join('')}
+            </button>`).join('')}
         </div>
       </div>
 
@@ -905,9 +915,9 @@ function renderStep() {
         <label class="q-label">28. ¿Volvería a trabajar con nosotros en el futuro? <span class="req">*</span></label>
         <div class="opt-row">
           ${['Sí', 'Tal vez', 'No'].map(v => `
-            <label class="opt-item opt-chip ${form.volveria_trabajar===v?'selected':''}" onclick="form.volveria_trabajar='${v}';renderStep()">
+            <button type="button" class="opt-item opt-chip ${form.volveria_trabajar===v?'selected':''}" onclick="form.volveria_trabajar='${v}';renderStep()">
               ${v}
-            </label>`).join('')}
+            </button>`).join('')}
         </div>
       </div>
 
