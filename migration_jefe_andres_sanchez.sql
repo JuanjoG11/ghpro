@@ -18,8 +18,8 @@ begin
       empresa        = 'TYM',
       proveedores    = 'ALPINA',
       sedes          = 'MANIZALES',
-      cargos_a_cargo = array['Asesor Comercial', 'Supernumerario Comercial'],
-      num_cargos     = 2,
+      cargos_a_cargo = array['Asesor Comercial', 'Supernumerario Comercial', 'Mercaderista'],
+      num_cargos     = 3,
       activo         = true
     where cedula = '1053766771' or nombre = 'ANDRES FERNANDO SANCHEZ VILLEGAS';
   else
@@ -41,8 +41,8 @@ begin
       'TYM',
       'ALPINA',
       'MANIZALES',
-      array['Asesor Comercial', 'Supernumerario Comercial'],
-      2,
+      array['Asesor Comercial', 'Supernumerario Comercial', 'Mercaderista'],
+      3,
       '1014',
       true
     );

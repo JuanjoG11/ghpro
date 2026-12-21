@@ -22,15 +22,15 @@ create table if not exists jefes_inmediatos (
 insert into jefes_inmediatos (nombre, cargo, empresa, proveedores, sedes, cargos_a_cargo, num_cargos, pin) values
   ('ANA MARIA ACERO OCAMPO',       'Coordinador Comercial',  'TYM',
    'ZENÚ',                          'PEREIRA',
-   array['Supervisor Comercial','Supernumerario Comercial','Jefe Logístico'], 3, '1001'),
+   array['Supervisor Comercial','Supernumerario Comercial','Mercaderista','Jefe Logístico'], 4, '1001'),
 
   ('ROBINSON HERMES CALDERON NIETO','Coordinador Comercial',  'TYM',
    'ALPINA',                        'PEREIRA, ARMENIA, MANIZALES',
-   array['Supervisor Comercial','Supernumerario Comercial','Jefe Logístico'], 3, '1002'),
+   array['Supervisor Comercial','Supernumerario Comercial','Mercaderista','Jefe Logístico'], 4, '1002'),
 
   ('MARIA YESENIA CAÑAS GARCIA',   'Coordinador Comercial',  'TYM',
    'FLEISCHMANN, FAMILIA',          'MANIZALES, PEREIRA, ARMENIA',
-   array['Asesor Comercial','Supernumerario Comercial','Auxiliar Logístico'], 3, '1003'),
+   array['Asesor Comercial','Supernumerario Comercial','Mercaderista','Auxiliar Logístico'], 4, '1003'),
 
   ('JUAN SEBASTIAN ARIAS MARULANDA','Jefe Logístico',         'TYM',
    'ALPINA, FLEISCHMANN',           'PEREIRA',
@@ -42,19 +42,19 @@ insert into jefes_inmediatos (nombre, cargo, empresa, proveedores, sedes, cargos
 
   ('CRISTHIAN DAVID CASTAÑO CORREA','Supervisor Comercial',   'TYM',
    'ZENÚ',                          '',
-   array['Asesor Comercial'], 1, '1006'),
+   array['Asesor Comercial','Mercaderista'], 2, '1006'),
 
   ('DIEGO ALEJANDRO GONZALEZ VALENCIA','Supervisor Comercial','TYM',
    'ALPINA',                        'PEREIRA',
-   array['Asesor Comercial','Supernumerario Comercial'], 2, '1007'),
+   array['Asesor Comercial','Supernumerario Comercial','Mercaderista'], 3, '1007'),
 
   ('BIBIANA ESMILDA MONTOYA TABARQUINO','Supervisor Comercial','TYM',
    'ALPINA',                        'MANIZALES',
-   array['Asesor Comercial','Supernumerario Comercial'], 2, '1008'),
+   array['Asesor Comercial','Supernumerario Comercial','Mercaderista'], 3, '1008'),
 
   ('JUAN JOSE GUZMAN HENAO',       'Supervisor Comercial',   'TYM',
    'ALPINA',                        'ARMENIA',
-   array['Asesor Comercial','Supernumerario Comercial'], 2, '1009'),
+   array['Asesor Comercial','Supernumerario Comercial','Mercaderista'], 3, '1009'),
 
   ('ERIKA LORENA VALENCIA RESTREPO','Coordinador GGHH/SST',  'TYM',
    'ZENÚ, FLEISCHMANN, FAMILIA, ALPINA, POSTOBON', 'PEREIRA, ARMENIA, MANIZALES',

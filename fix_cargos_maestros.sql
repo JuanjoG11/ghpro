@@ -11,6 +11,7 @@ INSERT INTO cargos_maestros (nombre, area, activo) VALUES
   ('Supervisor Comercial',       'Comercial',       true),
   ('Supernumerario Comercial',   'Comercial',       true),
   ('Asesor Comercial',           'Comercial',       true),
+  ('Mercaderista',               'Comercial',       true),
   ('Jefe Logístico',             'Logística',       true),
   ('Auxiliar Logístico',         'Logística',       true),
   ('Auxiliar de Bodega',         'Logística',       true),
