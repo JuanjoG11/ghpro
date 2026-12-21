@@ -781,17 +781,7 @@ async function abrirModalAprobacionReq(reqId) {
         :'<div style="font-size:12px;color:var(--text-muted)">Sin hoja de vida adjunta</div>'}
     </div>` : '';
 
-  // ── Entrevista — check simple por candidato ──
-  // ── Candidatos para entrevista: propuesto por jefe + registrados en req + pool del cargo ──
-  // 1. Buscar trabajadores activos con el mismo cargo (pool interno)
-  const { data: poolCargo } = await sb
-    .from('trabajadores')
-    .select('id,nombre,cedula,cargo,estado')
-    .eq('cargo', req.cargo_nombre)
-    .eq('estado', 'activo')
-    .order('nombre')
-    .limit(30);
-
+  // ── Entrevista — solo candidatos en proceso (propuesto por jefe + registrados en req) ──
   // Buscar el estado de entrevista de cada candidato (si existe)
   const entMap = {};
   entrevistas.forEach(e => { entMap[e.candidato_nombre] = e; });
@@ -806,14 +796,6 @@ async function abrirModalAprobacionReq(reqId) {
     listaCand.unshift({ nombre: req.hv_candidato_nombre, numero_id: '—', _propuesto: true });
     nombresYa.add(req.hv_candidato_nombre.toLowerCase());
   }
-
-  // Agregar del pool del cargo si no están ya (como candidatos potenciales del cargo)
-  (poolCargo || []).forEach(t => {
-    if (!nombresYa.has(t.nombre.toLowerCase())) {
-      listaCand.push({ nombre: t.nombre, numero_id: t.cedula || '—', id: t.id, _pool: true });
-      nombresYa.add(t.nombre.toLowerCase());
-    }
-  });
 
   const COLORES_AVATAR = ['#6c63ff','#ff6584','#43e97b','#f7971e','#1e90ff','#ff9f43'];
   const avatarC = n => COLORES_AVATAR[(n||'').charCodeAt(0) % COLORES_AVATAR.length];
@@ -880,7 +862,7 @@ async function abrirModalAprobacionReq(reqId) {
       ${listaCand.length
         ? listaCand.map(tarjetaCandidato).join('')
         : `<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:13px">
-             No hay candidatos registrados ni trabajadores activos con el cargo "${req.cargo_nombre}"
+             No hay candidatos registrados en esta requisición
            </div>`}
     </div>` : '';
 
