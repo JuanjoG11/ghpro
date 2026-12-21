@@ -358,6 +358,10 @@ function renderRequisicionesFiltered() {
                   ${r.estado==='aprobada'?`
                   <button class="btn" style="padding:5px 8px;font-size:11px;background:rgba(58,130,200,0.2);color:var(--accent)"
                           onclick="abrirModalAprobacionReq('${r.id}')">🗓 Entrevista</button>`:''}
+                  ${r.estado==='rechazada'?`
+                  <button class="btn" style="padding:5px 8px;font-size:11px;background:rgba(37,211,102,0.18);color:#25d366"
+                          title="Enviar mensaje de agradecimiento por WhatsApp"
+                          onclick="enviarAgradecimientoReq('${r.id}')">💬 Agradecimiento</button>`:''}
                   <button class="btn" style="padding:5px 8px;font-size:11px;background:rgba(220,53,69,0.15);color:var(--danger)"
                           onclick="eliminarRequisicion('${r.id}','${r.numero}')">🗑</button>
 
@@ -982,6 +986,8 @@ async function registrarAprobacionReq(reqId) {
     renderRequisiciones();
     if (decision === 'aprobado') {
       setTimeout(() => abrirModalAprobacionReq(reqId), 400);
+    } else if (decision === 'rechazado') {
+      await _ofrecerAgradecimientoReq(reqId);
     }
   }
 }
@@ -1138,6 +1144,11 @@ async function verRequisicion(reqId) {
           </div>
           ${req.hv_candidato_nombre?`<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px"><strong>Nombre:</strong> ${req.hv_candidato_nombre}</div>`:''}
           ${req.hv_candidato_url?`<div><a href="${req.hv_candidato_url}" target="_blank" style="font-size:13px;color:var(--accent);text-decoration:underline">📄 Ver hoja de vida</a></div>`:''}
+          ${req.estado==='rechazada'&&req.hv_candidato_nombre?`
+          <div style="margin-top:8px">
+            <button class="btn" style="padding:5px 10px;font-size:12px;background:rgba(37,211,102,0.18);color:#25d366"
+                    onclick="enviarAgradecimientoReq('${reqId}','__jefe__')">💬 Enviar agradecimiento por WhatsApp</button>
+          </div>`:''}
         </div>`:''}
 
         <div class="form-section-title" style="margin-top:24px">
@@ -1162,7 +1173,10 @@ async function verRequisicion(reqId) {
                 <td style="font-family:monospace">${c.tipo_id} ${c.numero_id}</td>
                 <td><span class="badge ${c.estado==='seleccionado'?'badge-success':c.estado==='descartado'?'badge-danger':'badge-neutral'}">${c.estado}</span></td>
                 <td>
-                  ${noPasoEnt
+                  ${req.estado==='rechazada'
+                    ? `<button class="btn" style="padding:4px 8px;font-size:11px;background:rgba(37,211,102,0.18);color:#25d366"
+                              onclick="enviarAgradecimientoReq('${req.id}','${c.id}')">💬 Agradecimiento</button>`
+                    : noPasoEnt
                     ? `<span style="font-size:11px;color:var(--danger);font-weight:600">✘ No pasó entrevista</span>`
                     : pasoEnt
                       ? `<button class="btn btn-secondary" style="padding:4px 8px;font-size:11px"
@@ -1879,6 +1893,10 @@ function renderOrdenesFiltered() {
                         onclick="marcarContratoGenerado('${o.id}')">📄 Contrato</button>`:''}
                 ${o.estado==='contrato_generado'?`
                 <span style="font-size:11px;color:var(--success);font-weight:600">✅ En nómina</span>`:''}
+                ${o.estado==='rechazada'?`
+                <button class="btn" style="padding:5px 8px;font-size:11px;background:rgba(37,211,102,0.18);color:#25d366"
+                        title="Enviar mensaje de agradecimiento por WhatsApp"
+                        onclick="enviarAgradecimientoOC('${o.id}')">💬 Agradecimiento</button>`:''}
                 ${!['anulada','contrato_generado'].includes(o.estado)?`
                 <button class="btn btn-secondary" style="padding:5px 8px;font-size:11px;color:var(--danger)"
                         onclick="anularOrden('${o.id}')">🚫</button>`:''}
@@ -2723,6 +2741,7 @@ async function verOrden(ocId) {
       <div class="modal-footer">
         ${oc.estado==='pendiente_aprobacion'?`<button class="btn btn-primary" style="margin-right:auto" onclick="cerrar('modalVerOC');abrirModalAprobacionOC('${ocId}')">✔ Registrar aprobación</button>`:''}
         ${oc.estado==='borrador'?`<button class="btn btn-primary" style="margin-right:auto" onclick="cerrar('modalVerOC');abrirModalOrden('${ocId}')">✏️ Editar</button>`:''}
+        ${oc.estado==='rechazada'?`<button class="btn" style="margin-right:auto;background:rgba(37,211,102,0.18);color:#25d366" onclick="cerrar('modalVerOC');enviarAgradecimientoOC('${ocId}')">💬 Enviar agradecimiento WPP</button>`:''}
         <button class="btn btn-secondary" onclick="cerrar('modalVerOC')">Cerrar</button>
       </div>
     </div>
@@ -2851,6 +2870,12 @@ async function registrarAprobacionOC(ocId) {
     toast(`Registrado: ${dec==='aprobado'?'Aprobado':'Rechazado'} por ${nombre}`, dec==='aprobado'?'success':'warning');
     cerrar('modalAprobOC');
     renderOrdenes();
+    if (dec === 'rechazado') {
+      const oc = await OrdenContratacion.getById(ocId);
+      if (oc && confirm(`Orden rechazada. ¿Deseas enviar el mensaje de agradecimiento por WhatsApp a ${oc.nombres}?`)) {
+        enviarWhatsAppAgradecimiento(oc.nombres, oc.cargo, oc.telefono);
+      }
+    }
   }
 }
 
@@ -3108,6 +3133,97 @@ function compartirPorWhatsApp(tel, nombre, portalUrl, ocId) {
     `Por favor cárgalos antes de tu fecha de ingreso. ¡Éxitos! 🎉`
   );
   window.open(`https://wa.me/${telFinal}?text=${msg}`, '_blank');
+}
+
+function enviarWhatsAppAgradecimiento(nombre, cargo, tel = '') {
+  const nombreCand = (nombre || '').trim();
+  const cargoCand  = (cargo  || '').trim();
+  if (!nombreCand) { toast('No se encontró el nombre del candidato', 'warning'); return; }
+
+  let telStr = (tel || '').trim();
+  if (!telStr) {
+    telStr = (prompt(`Ingresa el número de WhatsApp de ${nombreCand}:`) || '').trim();
+    if (!telStr) return;
+  }
+
+  const telLimpio = telStr.replace(/\D/g, '');
+  if (!telLimpio) { toast('Número de WhatsApp inválido', 'warning'); return; }
+  const telFinal = telLimpio.startsWith('57') ? telLimpio : '57' + telLimpio;
+
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const hoy = new Date();
+  const fechaStr = `Dosquebradas, ${hoy.getDate()} de ${meses[hoy.getMonth()]} del ${hoy.getFullYear()}`;
+
+  const msg = encodeURIComponent(
+    `${fechaStr}\n\n` +
+    `Señor(a)\n` +
+    `${nombreCand.toUpperCase()}\n` +
+    `Ciudad.\n\n` +
+    `Ref. Agradecimiento\n\n` +
+    `Queremos agradecer su participación en el proceso de selección realizado en nuestra Compañía para el cargo de ${cargoCand ? cargoCand.toUpperCase() : 'LA VACANTE'}. Consideramos que posee competencias y habilidades muy cercanas a los requerimientos establecidos para el cargo, sin embargo, en este momento el proceso de selección ha favorecido a otro candidato.\n\n` +
+    `De nuevo le reiteramos nuestros agradecimientos por la disponibilidad y colaboración demostrada durante el proceso y esperamos poder contar con usted en futuras oportunidades. Cordialmente,`
+  );
+  window.open(`https://wa.me/${telFinal}?text=${msg}`, '_blank');
+}
+
+async function enviarAgradecimientoOC(ocId) {
+  let oc = _ocDatos.find(o => o.id === ocId);
+  if (!oc) oc = await OrdenContratacion.getById(ocId);
+  if (!oc) { toast('No se encontró la orden', 'error'); return; }
+  enviarWhatsAppAgradecimiento(oc.nombres, oc.cargo, oc.telefono);
+}
+
+async function _obtenerCandidatosReqAgradecimiento(reqId) {
+  const [req, candidatos] = await Promise.all([
+    Requisicion.getById(reqId),
+    Candidatos.getByRequisicion(reqId),
+  ]);
+  if (!req) return { req: null, lista: [] };
+  const lista = (candidatos || []).map(c => ({ id: c.id, nombre: c.nombre, telefono: c.telefono || '' }));
+  const ya = new Set(lista.map(c => c.nombre.toLowerCase()));
+  if (req.hv_candidato_nombre && !ya.has(req.hv_candidato_nombre.toLowerCase())) {
+    lista.unshift({ id: '__jefe__', nombre: req.hv_candidato_nombre, telefono: '' });
+  }
+  return { req, lista };
+}
+
+async function _ofrecerAgradecimientoReq(reqId) {
+  const { req, lista } = await _obtenerCandidatosReqAgradecimiento(reqId);
+  if (!req) return;
+  if (lista.length === 1) {
+    const c = lista[0];
+    if (confirm(`Requisición rechazada. ¿Deseas enviar el mensaje de agradecimiento por WhatsApp a ${c.nombre}?`)) {
+      enviarWhatsAppAgradecimiento(c.nombre, req.cargo_nombre, c.telefono);
+    }
+  } else if (lista.length > 1) {
+    if (confirm(`Requisición rechazada con ${lista.length} candidatos. ¿Deseas abrir el detalle para enviar el mensaje de agradecimiento por WhatsApp?`)) {
+      verRequisicion(reqId);
+    }
+  } else if (confirm('Requisición rechazada. No hay candidatos registrados; ¿deseas ingresar manualmente el nombre del candidato para enviar el agradecimiento por WhatsApp?')) {
+    const nombreManual = (prompt('Nombre completo del candidato:') || '').trim();
+    if (nombreManual) enviarWhatsAppAgradecimiento(nombreManual, req.cargo_nombre, '');
+  }
+}
+
+async function enviarAgradecimientoReq(reqId, candId = '') {
+  const { req, lista } = await _obtenerCandidatosReqAgradecimiento(reqId);
+  if (!req) { toast('No se encontró la requisición', 'error'); return; }
+  if (candId) {
+    const c = lista.find(x => x.id === candId);
+    if (c) {
+      enviarWhatsAppAgradecimiento(c.nombre, req.cargo_nombre, c.telefono);
+      return;
+    }
+  }
+  if (lista.length === 1) {
+    enviarWhatsAppAgradecimiento(lista[0].nombre, req.cargo_nombre, lista[0].telefono);
+  } else if (lista.length > 1) {
+    verRequisicion(reqId);
+    toast('Selecciona el candidato en la lista para enviar el agradecimiento', 'info');
+  } else {
+    const nombreManual = (prompt('No hay candidatos registrados. Ingresa el nombre completo del candidato:') || '').trim();
+    if (nombreManual) enviarWhatsAppAgradecimiento(nombreManual, req.cargo_nombre, '');
+  }
 }
 
 function compartirPorEmail(email, nombre, portalUrl, ocId) {
